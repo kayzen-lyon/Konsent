@@ -41,9 +41,9 @@ export function MobileToolsMenu({ active, onNavigate }: { active: boolean; onNav
       </button>
 
       <div id={panelId} hidden={!open} className="mt-1 space-y-4 rounded-2xl bg-surface p-3 ring-1 ring-line">
-        {MENU_GROUPS.map((group) => (
-          <section key={group.title} aria-labelledby={`${panelId}-${group.title}`}>
-            <h2 id={`${panelId}-${group.title}`} className="tech px-1 text-[12px] text-muted">
+        {MENU_GROUPS.map((group, groupIndex) => (
+          <section key={group.title} aria-labelledby={`${panelId}-groupe-${groupIndex}`}>
+            <h2 id={`${panelId}-groupe-${groupIndex}`} className="tech px-1 text-[12px] text-muted">
               {group.title}
             </h2>
             <ul className="mt-1.5 space-y-0.5">

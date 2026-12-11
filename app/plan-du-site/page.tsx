@@ -91,9 +91,9 @@ export default function SitemapPage() {
     <div className="mx-auto max-w-5xl px-5 py-12 sm:py-16">
       <h1 className="display text-3xl text-ink-2 sm:text-4xl">Plan du site</h1>
       <div className="mt-10 grid gap-10 sm:grid-cols-2 lg:grid-cols-3">
-        {SECTIONS.map((section) => (
-          <section key={section.title} aria-labelledby={`plan-${section.title}`}>
-            <h2 id={`plan-${section.title}`} className="text-lg font-bold text-ink-2">
+        {SECTIONS.map((section, index) => (
+          <section key={section.title} aria-labelledby={`plan-${index}`}>
+            <h2 id={`plan-${index}`} className="text-lg font-bold text-ink-2">
               {section.title}
             </h2>
             <ul className="mt-3 space-y-2 text-[15px]">

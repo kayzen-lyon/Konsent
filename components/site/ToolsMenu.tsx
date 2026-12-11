@@ -219,10 +219,10 @@ export function ToolsMenu({ active }: { active: boolean }) {
         <div className="grid gap-6 xl:grid-cols-[1fr_20rem]">
           {/* ── Les outils, par famille ── */}
           <div className="grid gap-x-5 gap-y-6 md:grid-cols-3">
-            {MENU_GROUPS.map((group) => (
-              <section key={group.title} aria-labelledby={`${panelId}-${group.title}`}>
+            {MENU_GROUPS.map((group, groupIndex) => (
+              <section key={group.title} aria-labelledby={`${panelId}-groupe-${groupIndex}`}>
                 <h2
-                  id={`${panelId}-${group.title}`}
+                  id={`${panelId}-groupe-${groupIndex}`}
                   className="tech px-2 text-[12px] text-muted"
                 >
                   {group.title}
