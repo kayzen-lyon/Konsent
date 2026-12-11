@@ -19,6 +19,11 @@ export class ScanError extends Error {
   }
 }
 
+/** Statut HTTP d'une erreur d'analyse, le même sur toutes les routes publiques. */
+export function scanErrorStatus(error: ScanError): 400 | 502 | 504 {
+  return error.code === "INVALID_URL" ? 400 : error.code === "TIMEOUT" ? 504 : 502;
+}
+
 /** Hôtes non routables ou réservés : refusés pour éviter tout usage du scanner comme relais. */
 function assertPublicTarget(url: URL): void {
   const host = url.hostname.toLowerCase().replace(/\.+$/, "");

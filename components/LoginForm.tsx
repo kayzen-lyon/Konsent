@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 /**
  * Demande d'un lien de connexion.
@@ -12,6 +12,13 @@ export default function LoginForm() {
   const [email, setEmail] = useState("");
   const [state, setState] = useState<"idle" | "pending" | "sent" | "error">("idle");
   const [message, setMessage] = useState<string | null>(null);
+  const sentRef = useRef<HTMLParagraphElement>(null);
+
+  // Le formulaire est remplacé par la confirmation : une zone `status` qui
+  // apparaît d'un coup n'est pas toujours annoncée, le focus y est donc posé.
+  useEffect(() => {
+    if (state === "sent") sentRef.current?.focus();
+  }, [state]);
 
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -42,7 +49,9 @@ export default function LoginForm() {
   if (state === "sent") {
     return (
       <div className="mt-8 rounded-lg border border-ok/30 bg-ok-bg/50 p-6" role="status">
-        <p className="font-medium text-ok">Demande enregistrée</p>
+        <p ref={sentRef} tabIndex={-1} className="font-medium text-ok outline-none">
+          Demande enregistrée
+        </p>
         <p className="mt-2 text-[15px] leading-relaxed text-ink-2">{message}</p>
         <p className="mt-3 text-sm text-muted">
           Le lien expire dans 15 minutes et ne fonctionne qu&apos;une fois, <strong>dans ce navigateur</strong> : ouvrez l&apos;e-mail ici, sans changer d&apos;appareil.

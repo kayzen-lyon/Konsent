@@ -12,6 +12,8 @@
  * rotation et message tardif sont donc en CSS (voir `globals.css`).
  */
 
+import type { CSSProperties } from "react";
+
 const PHASES_NAVIGATEUR = [
   {
     code: "A",
@@ -60,7 +62,7 @@ export function ScanProgress({ target, headless }: { target: string; headless: b
   const lateAfterSeconds = headless ? 50 : 20;
 
   return (
-    <div className="mx-auto max-w-5xl px-5 py-14" role="status" aria-busy="true">
+    <div className="mx-auto max-w-5xl px-5 py-14">
       <p className="tech text-[12px] text-flame">Analyse en cours</p>
       <h1 className="display mt-2 break-all text-3xl text-ink-2 sm:text-4xl">{host}</h1>
       <p className="mt-3 text-[15px] leading-relaxed text-muted">
@@ -113,14 +115,14 @@ export function ScanProgress({ target, headless }: { target: string; headless: b
 
       <p
         className="scan-late mt-4 text-sm leading-relaxed text-muted"
-        style={{ animationDelay: `${lateAfterSeconds}s` }}
+        style={{ "--scan-late-delay": `${lateAfterSeconds}s` } as CSSProperties}
       >
         C&apos;est un peu plus long que d&apos;habitude : le site est lourd ou lent à répondre. Nous
         continuons ; si l&apos;analyse en navigateur n&apos;aboutit pas, le rapport l&apos;indiquera et
         vous proposera de la relancer.
       </p>
 
-      <p className="sr-only">
+      <p className="sr-only" role="status">
         Analyse de {host} en cours. {headless ? "Comptez environ une minute." : "Quelques secondes."}
       </p>
     </div>

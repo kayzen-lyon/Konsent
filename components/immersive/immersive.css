@@ -237,8 +237,27 @@
   animation-direction: reverse;
 }
 .imm-defile-rangee:hover .imm-defile-piste,
-.imm-defile-rangee:focus-within .imm-defile-piste {
+.imm-defile-rangee:focus-within .imm-defile-piste,
+.imm-defile--pause .imm-defile-piste {
   animation-play-state: paused;
+}
+/* En pause, les rangées se parcourent à la main, comme sans animation. */
+.imm-defile--pause .imm-defile-rangee {
+  overflow-x: auto;
+}
+.imm-defile-bouton {
+  display: block;
+  margin: 0 1rem 0.75rem auto;
+  min-height: 2.75rem;
+  padding: 0 1rem;
+  border-radius: 999px;
+  border: 1px solid var(--color-line);
+  background: var(--color-surface);
+  color: var(--color-ink-2);
+  font-family: var(--font-display);
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
 }
 @keyframes imm-defile {
   to {
@@ -390,7 +409,14 @@
   .imm-defile-rangee {
     overflow-x: auto;
   }
+  /* Rien ne bouge : le bouton de pause n'a pas d'objet. */
+  .imm-defile-bouton {
+    display: none;
+  }
 }
 html[data-motion="reduce"] .imm-defile-rangee {
   overflow-x: auto;
+}
+html[data-motion="reduce"] .imm-defile-bouton {
+  display: none;
 }

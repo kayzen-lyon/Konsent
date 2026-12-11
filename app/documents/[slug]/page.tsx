@@ -7,7 +7,7 @@ import { ScanError } from "@/lib/engine/scan";
 import { TEMPLATES, generateDocument, getTemplate, hasGenerator } from "@/lib/docs";
 
 export const dynamic = "force-dynamic";
-export const maxDuration = 60;
+export const maxDuration = 150;
 
 export async function generateMetadata({
   params,

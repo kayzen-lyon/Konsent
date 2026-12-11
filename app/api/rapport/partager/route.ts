@@ -8,7 +8,7 @@ import { sameOrigin } from "@/lib/security/origin";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
-export const maxDuration = 60;
+export const maxDuration = 150;
 
 /**
  * Lien de rapport public figé (opt-in, 30 jours).

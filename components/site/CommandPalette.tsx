@@ -4,7 +4,9 @@ import { useEffect, useId, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 
 /**
- * Palette de commandes et recherche globale (Ctrl K, ⌘ K ou « / »).
+ * Palette de commandes et recherche globale (Ctrl K ou ⌘ K). Pas de
+ * raccourci à touche unique : il se déclencherait sans le vouloir pour les
+ * personnes qui utilisent la commande vocale (WCAG 2.1.4).
  *
  * Même mécanique que la carte de contact : `<dialog>` natif ouvert par
  * `showModal()`, piloté par un seul état React, Échap traité explicitement.
@@ -61,11 +63,6 @@ function internalPath(url: string): string | null {
   return url.split("#")[0] || "/";
 }
 
-function isEditable(target: EventTarget | null): boolean {
-  if (!(target instanceof HTMLElement)) return false;
-  return target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName);
-}
-
 export function CommandPalette() {
   const router = useRouter();
   const uid = useId();
@@ -114,11 +111,6 @@ export function CommandPalette() {
       if ((e.ctrlKey || e.metaKey) && !e.altKey && e.key.toLowerCase() === "k") {
         e.preventDefault();
         setOpen((v) => !v);
-        return;
-      }
-      if (e.key === "/" && !e.ctrlKey && !e.metaKey && !e.altKey && !isEditable(e.target)) {
-        e.preventDefault();
-        setOpen(true);
       }
     };
     document.addEventListener("keydown", onKey);
@@ -252,7 +244,7 @@ export function CommandPalette() {
         onClick={() => setOpen(true)}
         aria-haspopup="dialog"
         aria-expanded={open}
-        aria-keyshortcuts="Control+K Meta+K /"
+        aria-keyshortcuts="Control+K Meta+K"
         className="font-display inline-flex h-11 min-w-11 items-center justify-center gap-2 rounded-full px-3 text-sm font-semibold text-ink-2 transition hover:bg-surface-high hover:text-flame"
       >
         <svg viewBox="0 0 24 24" className="h-[18px] w-[18px]" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">

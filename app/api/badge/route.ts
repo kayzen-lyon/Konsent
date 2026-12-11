@@ -4,7 +4,7 @@ import { scoreBadge, unavailableBadge, type BadgeStyle } from "@/lib/badge/svg";
 import { runVerdictScan } from "@/lib/engine/orchestrate";
 
 export const dynamic = "force-dynamic";
-export const maxDuration = 60;
+export const maxDuration = 150;
 
 /**
  * Badge Konsent — image SVG à afficher sur un site ou un README.

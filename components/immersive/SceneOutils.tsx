@@ -146,11 +146,14 @@ export function SceneOutils({ tools }: { tools: FreeTool[] }) {
 
 /**
  * Défilement : deux rangées de captures en sens opposés, sur toute la
- * largeur. Pause au survol et au focus ; sans animation, les rangées se
- * parcourent au doigt ou à la barre de défilement. La seconde copie de
- * chaque rangée ne sert qu'à boucler : elle est inerte.
+ * largeur. Pause au survol et au focus, et par un bouton permanent (RGAA
+ * 13.8 : un mouvement de plus de 5 s doit pouvoir être arrêté) ; sans
+ * animation ou en pause, les rangées se parcourent au doigt ou à la barre de
+ * défilement. La seconde copie de chaque rangée ne sert qu'à boucler : elle
+ * est inerte.
  */
 export function DefileOutils({ tools }: { tools: FreeTool[] }) {
+  const [paused, setPaused] = useState(false);
   const half = Math.ceil(tools.length / 2);
   const rows = [tools.slice(0, half), tools.slice(half)];
 
@@ -170,7 +173,10 @@ export function DefileOutils({ tools }: { tools: FreeTool[] }) {
   );
 
   return (
-    <div className="imm-defile">
+    <div className={paused ? "imm-defile imm-defile--pause" : "imm-defile"}>
+      <button type="button" className="imm-defile-bouton" aria-pressed={paused} onClick={() => setPaused((p) => !p)}>
+        {paused ? "Relancer le défilement" : "Mettre le défilement en pause"}
+      </button>
       {rows.map((row, i) => (
         <div key={i} className={i % 2 ? "imm-defile-rangee imm-defile-rangee--retour" : "imm-defile-rangee"}>
           <ul className="imm-defile-piste">

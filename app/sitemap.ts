@@ -69,7 +69,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/securite",
   ].map((path) => ({
     url: `${BASE}${path}`,
-    lastModified: new Date(),
     changeFrequency: "weekly" as const,
     priority: path === "" ? 1 : 0.7,
   }));
@@ -83,28 +82,24 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
   const trackerPages = TRACKERS.map((t) => ({
     url: `${BASE}/traceurs/${t.slug}`,
-    lastModified: new Date(),
     changeFrequency: "monthly" as const,
     priority: 0.6,
   }));
 
   const cookiePages = COOKIES.map((c) => ({
     url: `${BASE}/cookies/${c.slug}`,
-    lastModified: new Date(),
     changeFrequency: "monthly" as const,
     priority: 0.5,
   }));
 
   const guidePages = GUIDES.map((g) => ({
     url: `${BASE}/guides/${g.slug}`,
-    lastModified: new Date(),
     changeFrequency: "monthly" as const,
     priority: 0.7,
   }));
 
   const glossaryPages = GLOSSARY.map((t) => ({
     url: `${BASE}/glossaire/${t.slug}`,
-    lastModified: new Date(),
     changeFrequency: "yearly" as const,
     priority: 0.5,
   }));

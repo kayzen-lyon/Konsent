@@ -297,7 +297,7 @@ export function alertSummary(diff: DiffResult): string | null {
   if (diff.regressions === 0) return null;
 
   const worst = diff.changes.find((c) => c.regression);
-  const date = new Date(diff.to).toLocaleDateString("fr-FR", { dateStyle: "long" });
+  const date = new Date(diff.to).toLocaleDateString("fr-FR", { dateStyle: "long", timeZone: "Europe/Paris" });
 
   return `${diff.regressions} régression(s) détectée(s) sur ${diff.hostname} le ${date}. ${
     worst ? `La plus notable : ${worst.title}. ${worst.detail}` : ""

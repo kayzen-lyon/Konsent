@@ -273,6 +273,8 @@ class PostgresAccounts implements Accounts {
     const rows = await this.sql`
       update accounts set invited_parent_id = ${parentId}, updated_at = now()
       where email = ${normalized} and parent_id is null and id <> ${parentId}
+        -- Une invitation en attente d'une autre agence n'est pas écrasée.
+        and (invited_parent_id is null or invited_parent_id = ${parentId})
       returning id`;
     return rows.length > 0;
   }

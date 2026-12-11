@@ -33,13 +33,15 @@ export default function TcfDecoderForm() {
         rows={3}
         spellCheck={false}
         placeholder="CPXxRfAPXxRfAAfKABENB-CgAAAAAAAAAAYgAAAAAAAA"
+        aria-invalid={result !== null && !result.ok ? true : undefined}
+        aria-describedby={result !== null && !result.ok ? "tcstring-erreur" : undefined}
         className="mt-2 w-full rounded-lg border border-slate-300 bg-surface px-4 py-3 font-mono text-sm text-ink outline-none focus:border-flame focus:ring-1 focus:ring-flame"
       />
 
       {result === null ? null : !result.ok ? (
         <div className="mt-6 rounded-lg border border-crit/30 bg-crit/5 px-5 py-4">
           <p className="font-medium text-crit">Chaîne non décodable</p>
-          <p className="mt-1 text-sm text-slate-600">
+          <p id="tcstring-erreur" className="mt-1 text-sm text-slate-600">
             Motif : {result.reason}.
           </p>
           <p className="mt-3 text-sm leading-relaxed text-slate-600">

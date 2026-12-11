@@ -14,6 +14,7 @@ import {
   type Storage,
 } from "@/lib/storage";
 import { dnsInstructions, fileInstructions, verifyOwnership } from "@/lib/storage/verification";
+import { RATE_RULES, hit, limitByIp, tooManyRequests } from "@/lib/security/rate-limit";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
@@ -111,6 +112,12 @@ async function handlePOST(request: Request) {
   if (!sameOrigin(request)) {
     return Response.json({ error: "Origine refusée.", disclaimer: DISCLAIMER_SHORT }, { status: 403 });
   }
+  // Chaque inscription crée une ligne et envoie un courriel de confirmation ;
+  // la vérification lance des requêtes DNS et HTTP. Sans plafond, la route
+  // servirait à inonder une boîte de tiers ou à remplir la base.
+  const limited = await limitByIp(request, RATE_RULES.monitorIp);
+  if (limited) return limited;
+
   const storage = getStorage();
   if (!storage.available) {
     return Response.json(
@@ -205,6 +212,13 @@ async function handlePOST(request: Request) {
     const emailIsOwners = Boolean(owner && owner.email.trim().toLowerCase() === email);
 
     if (!domain) {
+      // Une même adresse ne reçoit pas plus de trois demandes de
+      // confirmation par jour, quels que soient l'IP et le domaine inscrits.
+      if (!emailIsOwners) {
+        const perEmail = await hit(RATE_RULES.monitorEmail, email);
+        if (!perEmail.allowed) return tooManyRequests(perEmail);
+      }
+
       // Une session, si elle existe, fait du domaine une propriété. Sans
       // session, l'inscription reste servie par courriel exactement comme
       // avant — mais le domaine n'appartient à personne et n'apparaît dans

@@ -78,8 +78,13 @@ export function Header() {
   }, [open]);
 
   return (
+    // Cible du lien d'évitement « Aller à la navigation » : l'en-tête est
+    // visible à toutes les largeurs, contrairement à la barre de liens
+    // (masquée sous lg, remplacée par le bouton de menu).
     <header
-      className={`sticky top-0 z-50 border-b border-line bg-paper transition-shadow ${
+      id="navigation"
+      tabIndex={-1}
+      className={`sticky top-0 z-50 border-b border-line bg-paper outline-none transition-shadow ${
         scrolled ? "shadow-xl" : ""
       }`}
     >
@@ -101,7 +106,7 @@ export function Header() {
             <span className="sr-only"> — accueil</span>
           </Link>
 
-          <nav id="navigation" tabIndex={-1} className="hidden items-center gap-0.5 outline-none lg:flex" aria-label="Navigation principale">
+          <nav className="hidden items-center gap-0.5 lg:flex" aria-label="Navigation principale">
             {NAV.map((item) => {
               const active = isActive(pathname, item.href);
               if (item.href === "/outils") {
