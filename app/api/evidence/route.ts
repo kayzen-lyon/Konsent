@@ -6,7 +6,7 @@ import { buildEvidenceBundle } from "@/lib/evidence/bundle";
 import { RATE_RULES, limitAnonymousByIp } from "@/lib/security/rate-limit";
 
 export const dynamic = "force-dynamic";
-export const maxDuration = 60;
+export const maxDuration = 150;
 
 /**
  * M09 — Téléchargement de l'archive de preuve.

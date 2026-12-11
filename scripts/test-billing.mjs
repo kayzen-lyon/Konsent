@@ -81,6 +81,23 @@ check(
   }).ok,
 );
 
+// Rotation du secret : Stripe envoie une signature `v1` par secret actif, et
+// la bonne n'est pas forcément la dernière de l'en-tête.
+{
+  const good = sign(PAYLOAD, NOW).split(",v1=")[1];
+  const other = sign(PAYLOAD, NOW, "whsec_ancien").split(",v1=")[1];
+  check(
+    "rotation : la signature valide est acceptée quelle que soit sa position",
+    verifyWebhookSignature({
+      payload: PAYLOAD,
+      signatureHeader: `t=${NOW},v1=${good},v1=${other}`,
+      secret: SECRET,
+      nowSeconds: NOW,
+    }).ok,
+  );
+  rejects("rotation : aucune des signatures ne correspond", `t=${NOW},v1=${other},v1=${"0".repeat(64)}`);
+}
+
 /* ------------------------------------------------- sincérité de la grille */
 
 console.log("\nSincérité de la grille");

@@ -38,6 +38,8 @@ export const RATE_RULES = {
   newsletterEmail: { name: "veille-email", limit: 3, windowSeconds: 86400 },
   reportEmail: { name: "rapport-email", limit: 3, windowSeconds: 3600 },
   share: { name: "partage", limit: 5, windowSeconds: 3600 },
+  monitorIp: { name: "surveillance-ip", limit: 10, windowSeconds: 3600 },
+  monitorEmail: { name: "surveillance-email", limit: 3, windowSeconds: 86400 },
 } as const satisfies Record<string, RateRule>;
 
 export interface RateDecision {

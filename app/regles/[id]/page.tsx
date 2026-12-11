@@ -24,7 +24,7 @@ export async function generateMetadata({
   const rule = getRule(id.toUpperCase());
   if (!rule) return { title: "Règle introuvable" };
   return {
-    title: `${rule.id} — ${rule.title}`,
+    title: `${rule.title} — ${rule.id}`,
     description: rule.messageExec,
   };
 }

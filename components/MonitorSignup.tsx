@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 interface Registration {
   hostname: string;
@@ -21,8 +21,21 @@ export function MonitorSignup() {
   const [email, setEmail] = useState("");
   const [frequency, setFrequency] = useState<"daily" | "weekly" | "monthly">("weekly");
   const [registration, setRegistration] = useState<Registration | null>(null);
-  const [message, setMessage] = useState<{ tone: "error" | "ok"; text: string } | null>(null);
+  const [message, setMessage] = useState<{
+    tone: "error" | "ok";
+    text: string;
+    /** Champ mis en cause par l'erreur, quand le serveur le désigne. */
+    field?: "hostname" | "email";
+  } | null>(null);
   const [busy, setBusy] = useState(false);
+  const step2HeadingRef = useRef<HTMLHeadingElement>(null);
+  const hasRegistration = registration !== null;
+
+  // Le formulaire disparaît au passage à l'étape 2 : le focus suit le titre
+  // de la nouvelle étape au lieu de retomber sur le haut de la page.
+  useEffect(() => {
+    if (hasRegistration) step2HeadingRef.current?.focus();
+  }, [hasRegistration]);
 
   async function register(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -36,7 +49,15 @@ export function MonitorSignup() {
       });
       const data = (await res.json()) as Registration & { error?: string };
       if (!res.ok) {
-        setMessage({ tone: "error", text: data.error ?? "Inscription impossible." });
+        const text = data.error ?? "Inscription impossible.";
+        // 400 : courriel refusé, sinon domaine refusé (hors fréquence et corps).
+        const field =
+          res.status !== 400 || /fréquence|json/i.test(text)
+            ? undefined
+            : /courriel/i.test(text)
+              ? "email"
+              : "hostname";
+        setMessage({ tone: "error", text, field });
         return;
       }
       setRegistration(data);
@@ -77,7 +98,7 @@ export function MonitorSignup() {
     return (
       <div className="rounded-xl bg-surface p-6 ring-1 ring-line shadow-md">
         <p className="tech text-[10px] text-accent">Étape 2 sur 2</p>
-        <h2 className="display mt-2 text-xl text-ink-2">
+        <h2 ref={step2HeadingRef} tabIndex={-1} className="display mt-2 text-xl text-ink-2 outline-none">
           Prouvez que ce domaine est le vôtre
         </h2>
         <p className="mt-2 text-[14.5px] leading-relaxed text-muted">
@@ -167,6 +188,8 @@ export function MonitorSignup() {
             placeholder="exemple.fr"
             value={hostname}
             onChange={(e) => setHostname(e.target.value)}
+            aria-invalid={message?.field === "hostname" || undefined}
+            aria-describedby={message ? "mon-erreur" : undefined}
             className="mt-1.5 w-full rounded-lg border border-line px-4 py-3 font-mono text-[15px] text-ink-2 outline-none transition focus:border-flame"
           />
         </div>
@@ -182,6 +205,8 @@ export function MonitorSignup() {
             placeholder="vous@exemple.fr"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
+            aria-invalid={message?.field === "email" || undefined}
+            aria-describedby={message ? "mon-erreur" : undefined}
             className="mt-1.5 w-full rounded-lg border border-line px-4 py-3 text-[15px] text-ink-2 outline-none transition focus:border-flame"
           />
         </div>
@@ -198,7 +223,7 @@ export function MonitorSignup() {
             ).map(([value, label]) => (
               <label
                 key={value}
-                className={`tech cursor-pointer rounded border px-4 py-2.5 text-[10px] transition ${
+                className={`tech cursor-pointer rounded border px-4 py-2.5 text-[10px] transition has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-flame ${
                   frequency === value
                     ? "border-flame bg-flame text-white"
                     : "border-line text-muted hover:border-flame"
@@ -220,7 +245,7 @@ export function MonitorSignup() {
       </div>
 
       {message ? (
-        <p role="alert" className="mt-4 rounded-lg bg-warn-bg p-3 text-[14px] text-warn">
+        <p id="mon-erreur" role="alert" className="mt-4 rounded-lg bg-warn-bg p-3 text-[14px] text-warn">
           {message.text}
         </p>
       ) : null}

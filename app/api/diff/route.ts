@@ -1,13 +1,14 @@
 import { DISCLAIMER_SHORT } from "@/lib/disclaimer";
 import { withApiAuth } from "@/lib/api/auth";
 import { runVerdictScan } from "@/lib/engine/orchestrate";
-import { ScanError } from "@/lib/engine/scan";
+import { ScanError, scanErrorStatus } from "@/lib/engine/scan";
+import { hostKey } from "@/lib/compare";
 import { decodeBaseline } from "@/lib/monitoring/baseline";
 import { alertSummary, diffAgainstBaseline } from "@/lib/monitoring/diff";
 import { RATE_RULES, limitAnonymousByIp } from "@/lib/security/rate-limit";
 
 export const dynamic = "force-dynamic";
-export const maxDuration = 60;
+export const maxDuration = 150;
 
 /**
  * M10 — Comparaison à une référence.
@@ -50,7 +51,11 @@ async function handleGET(request: Request) {
     // refuse de conclure — il ne fabrique pas de régression.
     const { result: current, degraded } = await runVerdictScan(target);
 
-    if (baseline.h !== current.hostname) {
+    // `www.` retiré des deux côtés : le moteur statique retient l'hôte après
+    // redirection, le moteur navigateur l'hôte demandé. Sans cela, un repli
+    // sur le statique refusait la comparaison au lieu de la déclarer non
+    // concluante.
+    if (hostKey(baseline.h) !== hostKey(current.hostname)) {
       return Response.json(
         {
           error: `La référence porte sur ${baseline.h}, l'analyse sur ${current.hostname}. Comparaison refusée.`,
@@ -75,7 +80,7 @@ async function handleGET(request: Request) {
     if (error instanceof ScanError) {
       return Response.json(
         { error: error.message, code: error.code, disclaimer: DISCLAIMER_SHORT },
-        { status: error.code === "INVALID_URL" ? 400 : 502 },
+        { status: scanErrorStatus(error) },
       );
     }
     return Response.json(

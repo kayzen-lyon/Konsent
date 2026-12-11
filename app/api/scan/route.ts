@@ -2,12 +2,12 @@ import { NextResponse } from "next/server";
 import { withApiAuth } from "@/lib/api/auth";
 import { DISCLAIMER_SHORT } from "@/lib/disclaimer";
 import { runVerdictScan } from "@/lib/engine/orchestrate";
-import { ScanError } from "@/lib/engine/scan";
+import { ScanError, scanErrorStatus } from "@/lib/engine/scan";
 import { RULEPACK } from "@/lib/rulepack";
 import { RATE_RULES, limitAnonymousByIp } from "@/lib/security/rate-limit";
 
 export const dynamic = "force-dynamic";
-export const maxDuration = 60;
+export const maxDuration = 150;
 
 /**
  * API publique — analyse d'une URL.
@@ -104,7 +104,7 @@ async function handleGET(request: Request) {
     );
   } catch (error) {
     if (error instanceof ScanError) {
-      const status = error.code === "INVALID_URL" ? 400 : error.code === "TIMEOUT" ? 504 : 502;
+      const status = scanErrorStatus(error);
       return NextResponse.json(
         { error: error.message, code: error.code, disclaimer: DISCLAIMER_SHORT },
         { status },

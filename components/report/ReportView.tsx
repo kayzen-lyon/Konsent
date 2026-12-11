@@ -11,6 +11,7 @@ import { ScoreGauge } from "@/components/ScoreGauge";
 import { NotRated } from "@/components/report/NotRated";
 import { PhaseTimeline, Timeline } from "@/components/Timeline";
 import { PhaseScreenshots } from "./PhaseScreenshots";
+import { FocusReportHeading } from "./FocusReportHeading";
 import { ExecutiveSummary } from "@/components/report/ExecutiveSummary";
 import { GoFurther } from "@/components/report/GoFurther";
 import { PillarScores } from "@/components/report/PillarScores";
@@ -150,10 +151,16 @@ export function ReportView({
               </ol>
             </nav>
             <p className="tech mt-6 text-[12px] text-flame">Rapport d&apos;audit RGPD</p>
-            <h1 className="display mt-3 break-words text-4xl leading-[1.08] text-accent sm:text-5xl">
+            <h1
+              id="rapport-titre"
+              tabIndex={-1}
+              className="display mt-3 break-words text-4xl leading-[1.08] text-accent outline-none sm:text-5xl"
+            >
               {observation.hostname}
               <span className="mt-1 block text-flame">{verdictLine}</span>
             </h1>
+            {/* Rapport en direct : il remplace l'écran d'attente, le focus suit. */}
+            {!frozen && <FocusReportHeading id="rapport-titre" />}
             {/* L'horodatage est une donnée de preuve : un rapport décrit un
                 instant, pas un état permanent du site. */}
             <p className="mt-5 max-w-2xl text-[17px] leading-relaxed text-muted">

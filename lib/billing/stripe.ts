@@ -157,16 +157,16 @@ export function verifyWebhookSignature(input: {
 
   if (!signatureHeader) return { ok: false, reason: "en-tête Stripe-Signature absent" };
 
-  const parts = new Map(
-    signatureHeader.split(",").map((part) => {
-      const index = part.indexOf("=");
-      return [part.slice(0, index).trim(), part.slice(index + 1).trim()] as const;
-    }),
-  );
+  const pairs = signatureHeader.split(",").map((part) => {
+    const index = part.indexOf("=");
+    return [part.slice(0, index).trim(), part.slice(index + 1).trim()] as const;
+  });
 
-  const timestamp = parts.get("t");
-  const signature = parts.get("v1");
-  if (!timestamp || !signature) {
+  // Pendant une rotation du secret, Stripe envoie une signature `v1` par
+  // secret actif : toutes sont candidates, pas seulement la dernière.
+  const timestamp = pairs.find(([key]) => key === "t")?.[1];
+  const signatures = pairs.filter(([key, value]) => key === "v1" && value).map(([, value]) => value);
+  if (!timestamp || signatures.length === 0) {
     return { ok: false, reason: "en-tête Stripe-Signature mal formé" };
   }
 
@@ -183,8 +183,11 @@ export function verifyWebhookSignature(input: {
   const expected = createHmac("sha256", whSecret).update(`${timestamp}.${payload}`).digest("hex");
 
   const a = Buffer.from(expected, "utf8");
-  const b = Buffer.from(signature, "utf8");
-  if (a.length !== b.length || !timingSafeEqual(a, b)) {
+  const valid = signatures.some((signature) => {
+    const b = Buffer.from(signature, "utf8");
+    return a.length === b.length && timingSafeEqual(a, b);
+  });
+  if (!valid) {
     return { ok: false, reason: "signature invalide" };
   }
 

@@ -37,9 +37,10 @@ function operationFor(route: ApiRoute): Record<string, unknown> {
     "400": { description: "Paramètre manquant ou invalide." },
     "429": {
       description:
-        "Quota de la clé présentée atteint. Sans clé, aucun quota n'est appliqué à ce jour.",
+        "Quota de la clé présentée atteint, ou, sans clé, limite par adresse IP atteinte sur les routes qui lancent une analyse (20 appels par tranche de 10 minutes). L'en-tête `Retry-After` donne le délai.",
     },
     "502": { description: "Le site analysé n'a pas répondu, ou a refusé l'analyse." },
+    "504": { description: "L'analyse a dépassé le temps imparti." },
   };
 
   // L'archive de preuve n'est pas du JSON : le dire évite à un intégrateur de

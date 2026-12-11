@@ -2,7 +2,7 @@ import { DISCLAIMER_SHORT } from "@/lib/disclaimer";
 import { withApiAuth } from "@/lib/api/auth";
 import { TRACKERS } from "@/lib/trackers/db";
 
-export const dynamic = "force-static";
+export const dynamic = "force-dynamic";
 
 /**
  * Base des destinataires, exposée en lecture.

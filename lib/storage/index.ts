@@ -98,7 +98,7 @@ export interface Storage {
   markVerified(id: string, method: "dns_txt" | "well_known"): Promise<void>;
   dueDomains(limit: number): Promise<readonly MonitoredDomain[]>;
   recordScan(entry: Omit<ScanHistoryEntry, "id">): Promise<ScanHistoryEntry>;
-  latestScan(domainId: string): Promise<ScanHistoryEntry | null>;
+  latestScan(domainId: string, engineMode?: ScanHistoryEntry["engineMode"]): Promise<ScanHistoryEntry | null>;
   history(domainId: string, limit: number): Promise<readonly ScanHistoryEntry[]>;
   recordAlert(input: Omit<AlertRecord, "id" | "createdAt" | "sentAt">): Promise<void>;
   scheduleNext(id: string, nextRunAt: string): Promise<void>;
@@ -270,10 +270,17 @@ class PostgresStorage implements Storage {
     return toHistory(rows[0]!);
   }
 
-  async latestScan(domainId: string): Promise<ScanHistoryEntry | null> {
-    const rows = await this.sql`
-      select * from scan_history where domain_id = ${domainId}
-      order by scanned_at desc limit 1`;
+  async latestScan(
+    domainId: string,
+    engineMode?: ScanHistoryEntry["engineMode"],
+  ): Promise<ScanHistoryEntry | null> {
+    const rows = engineMode
+      ? await this.sql`
+          select * from scan_history where domain_id = ${domainId} and engine_mode = ${engineMode}
+          order by scanned_at desc limit 1`
+      : await this.sql`
+          select * from scan_history where domain_id = ${domainId}
+          order by scanned_at desc limit 1`;
     return rows[0] ? toHistory(rows[0]) : null;
   }
 
@@ -545,8 +552,15 @@ export function getStorage(): Storage | NoStorage {
   return cached;
 }
 
-/** Prochaine échéance, selon la fréquence choisie. */
+/**
+ * Prochaine échéance, selon la fréquence choisie.
+ *
+ * Une heure de marge est retranchée : l'échéance est calculée après l'analyse,
+ * donc quelques minutes après le passage du cron quotidien. Sans marge, le
+ * domaine n'est pas encore échu au passage suivant et saute un tour entier
+ * (quotidien → tous les deux jours, hebdomadaire → tous les huit jours).
+ */
 export function nextRun(frequency: MonitoredDomain["frequency"], from = new Date()): string {
   const days = frequency === "daily" ? 1 : frequency === "weekly" ? 7 : 30;
-  return new Date(from.getTime() + days * 86_400_000).toISOString();
+  return new Date(from.getTime() + days * 86_400_000 - 3_600_000).toISOString();
 }

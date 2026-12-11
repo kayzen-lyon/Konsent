@@ -28,6 +28,7 @@ export function PresentationDeck({
 }) {
   const router = useRouter();
   const deckRef = useRef<HTMLDivElement>(null);
+  const slidesRef = useRef<HTMLDivElement>(null);
   const [ready, setReady] = useState(false);
   const [index, setIndex] = useState(0);
   const [fullscreen, setFullscreen] = useState(false);
@@ -46,10 +47,26 @@ export function PresentationDeck({
     document.addEventListener("fullscreenchange", onFs);
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
+    // Superposition modale : le reste de la page (en-tête, pied de page,
+    // liens d'évitement…) devient inerte, hors d'atteinte du clavier et des
+    // lecteurs d'écran, tant que la présentation est ouverte.
+    const inerted: HTMLElement[] = [];
+    let node: HTMLElement | null = deckRef.current;
+    while (node && node !== document.body) {
+      const current: HTMLElement = node;
+      for (const sibling of Array.from(current.parentElement?.children ?? [])) {
+        if (sibling !== current && sibling instanceof HTMLElement && !sibling.inert) {
+          sibling.inert = true;
+          inerted.push(sibling);
+        }
+      }
+      node = current.parentElement;
+    }
     deckRef.current?.focus();
     return () => {
       document.removeEventListener("fullscreenchange", onFs);
       document.body.style.overflow = previousOverflow;
+      for (const el of inerted) el.inert = false;
     };
   }, []);
 
@@ -69,11 +86,15 @@ export function PresentationDeck({
           e.preventDefault();
           setIndex((i) => Math.max(0, i - 1));
           break;
+        // Début / Fin gardent leur rôle de défilement quand le focus est
+        // dans le contenu d'une diapositive.
         case "Home":
+          if (slidesRef.current?.contains(target)) break;
           e.preventDefault();
           setIndex(0);
           break;
         case "End":
+          if (slidesRef.current?.contains(target)) break;
           e.preventDefault();
           setIndex(count - 1);
           break;
@@ -97,7 +118,7 @@ export function PresentationDeck({
   }
 
   const btn =
-    "font-display inline-flex min-h-11 items-center gap-1.5 rounded-full border border-line px-4 text-[13px] font-semibold text-ink-2 transition-colors hover:border-flame hover:text-flame disabled:opacity-40 disabled:hover:border-line disabled:hover:text-ink-2";
+    "font-display inline-flex min-h-11 items-center gap-1.5 rounded-full border border-line px-4 text-[13px] font-semibold text-ink-2 transition-colors hover:border-flame hover:text-flame aria-disabled:opacity-40 aria-disabled:hover:border-line aria-disabled:hover:text-ink-2";
 
   return (
     <div
@@ -122,10 +143,12 @@ export function PresentationDeck({
             <span className="sr-only"> : {slides[index]?.title}</span>
           </p>
           <div className="flex flex-wrap items-center gap-2">
-            <button type="button" className={btn} onClick={() => go(index - 1)} disabled={index === 0}>
+            {/* aria-disabled plutôt que disabled : le bouton garde le focus en
+                bout de diaporama au lieu de le perdre ; go() borne l'index. */}
+            <button type="button" className={btn} onClick={() => go(index - 1)} aria-disabled={index === 0}>
               <span aria-hidden="true">←</span> Précédente
             </button>
-            <button type="button" className={btn} onClick={() => go(index + 1)} disabled={index === count - 1}>
+            <button type="button" className={btn} onClick={() => go(index + 1)} aria-disabled={index === count - 1}>
               Suivante <span aria-hidden="true">→</span>
             </button>
             {canFullscreen ? (
@@ -143,7 +166,7 @@ export function PresentationDeck({
         </div>
       ) : null}
 
-      <div className={ready ? "min-h-0 flex-1 overflow-y-auto print:overflow-visible" : ""}>
+      <div ref={slidesRef} className={ready ? "min-h-0 flex-1 overflow-y-auto print:overflow-visible" : ""}>
         {slides.map((slide, i) => (
           <section
             key={i}

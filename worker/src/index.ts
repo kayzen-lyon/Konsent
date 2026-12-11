@@ -144,6 +144,22 @@ async function newContext(browser: Browser): Promise<BrowserContext> {
     if (allowed) await route.continue();
     else await route.abort("blockedbyclient");
   });
+  // `context.route` n'intercepte pas les WebSockets : sans ce second
+  // contrôle, `new WebSocket("ws://10.0.0.5/")` depuis la page analysée
+  // contournait la garde.
+  await context.routeWebSocket(/.*/, async (ws) => {
+    let allowed = false;
+    try {
+      const url = new URL(ws.url());
+      allowed =
+        (url.protocol === "ws:" || url.protocol === "wss:") &&
+        (await isReachablePublicHost(url.hostname));
+    } catch {
+      allowed = false;
+    }
+    if (allowed) ws.connectToServer();
+    else await ws.close({ code: 1008, reason: "blocked" });
+  });
   return context;
 }
 

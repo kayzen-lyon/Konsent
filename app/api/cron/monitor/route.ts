@@ -17,15 +17,26 @@ export const maxDuration = 300;
 /** Nombre de domaines traités par exécution, pour tenir le budget de temps. */
 const BATCH_SIZE = 10;
 
+/**
+ * Au-delà, on n'entame plus de nouveau domaine : une analyse peut attendre
+ * le worker 110 s puis se replier sur le moteur statique. Les domaines non
+ * traités restent échus et passent au prochain cron, au lieu d'être coupés
+ * en plein travail par la limite de 300 s.
+ */
+const STOP_STARTING_AFTER_MS = 140_000;
+
 function authorised(request: Request): boolean {
   const expected = process.env["CRON_SECRET"];
   if (!expected) return false;
 
   const header = request.headers.get("authorization") ?? "";
   const provided = header.startsWith("Bearer ") ? header.slice(7) : "";
-  if (provided.length !== expected.length) return false;
+  const a = Buffer.from(provided);
+  const b = Buffer.from(expected);
+  // Longueurs en octets, pas en caractères : timingSafeEqual lève sinon.
+  if (a.length !== b.length) return false;
 
-  return timingSafeEqual(Buffer.from(provided), Buffer.from(expected));
+  return timingSafeEqual(a, b);
 }
 
 /**
@@ -67,6 +78,7 @@ export async function GET(request: Request) {
   if (!authorised(request)) {
     return Response.json({ error: "Non autorisé." }, { status: 401 });
   }
+  const startedAt = Date.now();
 
   // Indépendants de la surveillance : lettre mensuelle et purges de
   // rétention (inscriptions non confirmées, liens de partage expirés).
@@ -89,7 +101,12 @@ export async function GET(request: Request) {
   const due = await storage.dueDomains(BATCH_SIZE);
   const results: unknown[] = [];
 
+  let deferred = 0;
   for (const domain of due) {
+    if (Date.now() - startedAt > STOP_STARTING_AFTER_MS) {
+      deferred += 1;
+      continue;
+    }
     try {
       // Le mode est déjà enregistré avec chaque scan (`engineMode` plus bas) :
       // c'est ce qui permet au différentiel de refuser de conclure quand la
@@ -97,7 +114,11 @@ export async function GET(request: Request) {
       // nominative pour des régressions qui n'ont pas eu lieu.
       const { result: scan } = await runVerdictScan(domain.hostname);
       const baseline = createBaseline(scan);
-      const previous = await storage.latestScan(domain.id);
+      // Référence prise dans le MÊME moteur : sinon un passage dégradé
+      // (statique) devient la référence, les deux comparaisons qui l'entourent
+      // sont non concluantes, et une régression apparue entre-temps est
+      // absorbée sans jamais déclencher d'alerte.
+      const previous = await storage.latestScan(domain.id, scan.mode);
 
       await storage.recordScan({
         domainId: domain.id,
@@ -138,7 +159,7 @@ export async function GET(request: Request) {
           // réputée partie mais jamais envoyée donne une fausse assurance,
           // ce qui est pire que pas d'alerte.
           const reportUrl = `${origin}/surveillance?domaine=${encodeURIComponent(domain.hostname)}`;
-          const observedAt = new Date().toLocaleDateString("fr-FR");
+          const observedAt = new Date().toLocaleDateString("fr-FR", { timeZone: "Europe/Paris" });
 
           // Double opt-in : une adresse non confirmée ne reçoit RIEN. Sans
           // cette garde, inscrire l'adresse d'un tiers suffirait à lui faire
@@ -209,6 +230,7 @@ export async function GET(request: Request) {
     {
       disclaimer: DISCLAIMER_SHORT,
       processed: results.length,
+      deferred,
       purgedHistoryRows: purged,
       ...extra,
       results,

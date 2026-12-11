@@ -335,7 +335,7 @@ export const API_ROUTES: readonly ApiRoute[] = [
       "L'inscription suppose une preuve de propriété du domaine (TXT DNS ou fichier `.well-known`). Sans elle, aucune donnée n'est conservée.",
     scope: "monitors:write",
     open: true,
-    requestExample: '{ "hostname": "exemple.fr", "alertEmail": "dpo@exemple.fr", "frequency": "weekly" }',
+    requestExample: '{ "hostname": "exemple.fr", "email": "dpo@exemple.fr", "frequency": "weekly" }',
   },
 ];
 

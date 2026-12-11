@@ -60,6 +60,31 @@ interface FetchOutcome {
   durationMs: number;
 }
 
+const MAX_HTML_BYTES = 3_000_000;
+
+/**
+ * Lit au plus `maxBytes` octets du corps. `res.text()` chargerait d'abord la
+ * réponse entière en mémoire : une cible qui sert un corps démesuré pourrait
+ * épuiser la mémoire de la fonction avant toute troncature.
+ */
+async function readCapped(
+  res: { body: AsyncIterable<Uint8Array> | null },
+  maxBytes: number,
+): Promise<string> {
+  if (!res.body) return "";
+  const decoder = new TextDecoder();
+  let received = 0;
+  let text = "";
+  // Sortir de la boucle annule le flux : le reste du corps n'est pas lu.
+  for await (const value of res.body) {
+    const chunk = value.byteLength > maxBytes - received ? value.subarray(0, maxBytes - received) : value;
+    received += chunk.byteLength;
+    text += decoder.decode(chunk, { stream: true });
+    if (received >= maxBytes) break;
+  }
+  return text + decoder.decode();
+}
+
 async function fetchPage(url: string, signal?: AbortSignal): Promise<FetchOutcome> {
   const started = Date.now();
   const controller = new AbortController();
@@ -80,7 +105,7 @@ async function fetchPage(url: string, signal?: AbortSignal): Promise<FetchOutcom
     });
     const contentType = res.headers.get("content-type") ?? "";
     const html = contentType.includes("text/") || contentType.includes("xml")
-      ? (await res.text()).slice(0, 3_000_000)
+      ? await readCapped(res, MAX_HTML_BYTES)
       : "";
     return {
       ok: res.ok,

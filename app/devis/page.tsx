@@ -7,7 +7,7 @@ import { ScanError } from "@/lib/engine/scan";
 import { STACKS, buildQuote, formatEur, type Stack } from "@/lib/remediation/quote";
 
 export const dynamic = "force-dynamic";
-export const maxDuration = 60;
+export const maxDuration = 150;
 
 export const metadata: Metadata = {
   title: "Devis de correction",
@@ -104,7 +104,8 @@ export default async function QuotePage({
           <Link
             key={s.id}
             href={`/devis?url=${encodeURIComponent(url)}&stack=${s.id}`}
-            className={`tech rounded border px-2.5 py-1 text-[9px] transition ${
+            aria-current={s.id === quote.stack ? "true" : undefined}
+            className={`tech inline-flex min-h-6 items-center rounded border px-2.5 py-1 text-[9px] transition ${
               s.id === quote.stack
                 ? "border-flame bg-flame text-white"
                 : "border-line text-muted hover:border-flame hover:text-flame"

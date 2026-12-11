@@ -46,19 +46,29 @@ export function isBlockedAddress(address: string): boolean {
   return BLOCKED.check(bare, family === 4 ? "ipv4" : "ipv6");
 }
 
-const cache = new Map<string, Promise<boolean>>();
+/**
+ * Durée de vie d'une résolution mise en cache. Courte à dessein : un cache
+ * sans expiration permettait de faire valider un hôte quand il pointe vers
+ * une adresse publique, puis de le repointer vers 127.0.0.1 ou
+ * 169.254.169.254 — toutes les analyses suivantes passaient le contrôle
+ * (DNS rebinding).
+ */
+const CACHE_TTL_MS = 30_000;
+const cache = new Map<string, { at: number; pending: Promise<boolean> }>();
 
 /** L'hôte résout-il exclusivement vers des adresses publiques ? */
 export function isReachablePublicHost(hostname: string): Promise<boolean> {
   const h = hostname.toLowerCase().replace(/\.+$/, "").replace(/^\[|\]$/g, "");
   if (isIP(h)) return Promise.resolve(!isBlockedAddress(h));
-  let pending = cache.get(h);
-  if (!pending) {
-    pending = lookup(h, { all: true })
-      .then((list) => list.length > 0 && list.every((a) => !isBlockedAddress(a.address)))
-      .catch(() => false);
-    cache.set(h, pending);
-    if (cache.size > 2000) cache.delete(cache.keys().next().value!);
-  }
+  const now = Date.now();
+  const entry = cache.get(h);
+  if (entry && now - entry.at < CACHE_TTL_MS) return entry.pending;
+
+  const pending = lookup(h, { all: true })
+    .then((list) => list.length > 0 && list.every((a) => !isBlockedAddress(a.address)))
+    .catch(() => false);
+  cache.delete(h);
+  cache.set(h, { at: now, pending });
+  if (cache.size > 2000) cache.delete(cache.keys().next().value!);
   return pending;
 }

@@ -11,7 +11,7 @@ import { alertSummary, diffAgainstBaseline } from "@/lib/monitoring/diff";
 import { Mur } from "@/components/immersive/Mur";
 
 export const dynamic = "force-dynamic";
-export const maxDuration = 60;
+export const maxDuration = 150;
 
 export const metadata: Metadata = {
   title: "Surveillance et régressions",

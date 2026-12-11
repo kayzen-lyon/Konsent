@@ -3,7 +3,7 @@ import { withApiAuth } from "@/lib/api/auth";
 import { JURISDICTIONS, applicability, partitionForJurisdiction, type JurisdictionCode } from "@/lib/jurisdictions";
 import { RULES, getRule } from "@/lib/rulepack";
 
-export const dynamic = "force-static";
+export const dynamic = "force-dynamic";
 
 /**
  * Couverture multi-juridiction, exposée en lecture.

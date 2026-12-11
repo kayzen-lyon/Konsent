@@ -210,6 +210,9 @@ export function FindingsExplorer({
                   setSeverities(new Set());
                   setPillarSel(new Set());
                   setQuery("");
+                  // Ce bouton disparaît une fois les filtres levés : le focus
+                  // part sur la recherche plutôt que vers le haut de la page.
+                  document.getElementById(searchId)?.focus();
                 }}
                 className="font-display min-h-11 rounded-full px-3 text-[13px] font-semibold text-flame underline underline-offset-2"
               >

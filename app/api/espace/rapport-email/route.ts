@@ -12,7 +12,7 @@ import { getStorage } from "@/lib/storage";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
-export const maxDuration = 60;
+export const maxDuration = 150;
 
 /**
  * Envoi du résumé d'analyse d'un domaine surveillé, depuis l'espace client.

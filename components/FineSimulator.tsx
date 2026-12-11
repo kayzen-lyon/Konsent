@@ -238,6 +238,16 @@ export function FineSimulator({ compact = false }: { compact?: boolean }) {
         </div>
       </div>
 
+      {/* Résumé annoncé à chaque réglage, les trois chiffres ensemble comme à
+          l'écran : le plafond n'est jamais lu seul. */}
+      <p role="status" className="sr-only">
+        Plafond légal théorique : {eur(result.ceiling)}. Fourchette réellement observée :{" "}
+        {eur(SIMPLIFIED_MIN)} à {eur(SIMPLIFIED_MAX)}. Coût estimé de mise en conformité
+        {result.count === 0
+          ? " : aucun manquement retenu."
+          : ` pour ${result.count} manquement${result.count > 1 ? "s" : ""} : ${eur(result.fixLow)} à ${eur(result.fixHigh)}.`}
+      </p>
+
       <p className="mt-4 border-t border-line pt-3 text-[11px] leading-relaxed text-muted">
         Ces montants sont des <strong className="text-ink-2">plafonds légaux théoriques</strong>.
         Ils ne constituent ni une prévision ni une estimation de sanction, et ne préjugent

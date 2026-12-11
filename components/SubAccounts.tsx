@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 
 interface SubAccount {
   id: string;
@@ -27,6 +27,7 @@ export function SubAccounts({
   const [email, setEmail] = useState("");
   const [message, setMessage] = useState<{ tone: "error" | "ok"; text: string } | null>(null);
   const [busy, setBusy] = useState(false);
+  const titleRef = useRef<HTMLParagraphElement>(null);
 
   const full = list.length >= quota;
 
@@ -76,6 +77,8 @@ export function SubAccounts({
         return;
       }
       setList((current) => current.filter((c) => c.id !== id));
+      // Le bouton activé disparaît avec la ligne : le focus revient au titre.
+      titleRef.current?.focus();
       // Le détachement ne supprime pas le compte : le dire évite de laisser
       // croire à un effacement qui n'a pas eu lieu.
       setMessage({
@@ -92,7 +95,9 @@ export function SubAccounts({
   return (
     <div className="rounded-xl bg-surface p-5 ring-1 ring-line shadow-md">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <p className="tech text-[10px] text-muted">Sous-comptes clients</p>
+        <p ref={titleRef} tabIndex={-1} className="tech text-[10px] text-muted outline-none">
+          Sous-comptes clients
+        </p>
         <p className="tabular text-[12px] text-muted">
           {list.length} / {quota}
         </p>
@@ -119,7 +124,7 @@ export function SubAccounts({
                 disabled={busy}
                 className="tech rounded border border-ink/20 px-3 py-1.5 text-[10px] text-ink-2 transition hover:border-crit hover:text-crit disabled:opacity-50"
               >
-                Détacher
+                Détacher<span className="sr-only"> {client.email}</span>
               </button>
             </li>
           ))}
@@ -155,12 +160,15 @@ export function SubAccounts({
         </p>
       ) : null}
 
-      {message ? (
-        <p
-          className={`mt-3 text-[13px] leading-relaxed ${
-            message.tone === "error" ? "text-crit" : "text-ok"
-          }`}
-        >
+      {/* Zone d'annonce toujours présente : les confirmations y sont lues ;
+          les erreurs passent par role="alert". */}
+      <div role="status">
+        {message?.tone === "ok" ? (
+          <p className="mt-3 text-[13px] leading-relaxed text-ok">{message.text}</p>
+        ) : null}
+      </div>
+      {message?.tone === "error" ? (
+        <p role="alert" className="mt-3 text-[13px] leading-relaxed text-crit">
           {message.text}
         </p>
       ) : null}

@@ -1,7 +1,7 @@
 import { DISCLAIMER_SHORT } from "@/lib/disclaimer";
 import { withApiAuth } from "@/lib/api/auth";
 import { runVerdictScan } from "@/lib/engine/orchestrate";
-import { ScanError } from "@/lib/engine/scan";
+import { ScanError, scanErrorStatus } from "@/lib/engine/scan";
 import { STACKS, type Stack, buildQuote, detectStack } from "@/lib/remediation/quote";
 import { computeExposure } from "@/lib/risk/exposure";
 import { getRule } from "@/lib/rulepack";
@@ -88,7 +88,7 @@ async function handleGET(request: Request) {
     );
   } catch (error) {
     if (error instanceof ScanError) {
-      return Response.json({ error: error.message }, { status: 422 });
+      return Response.json({ error: error.message, code: error.code }, { status: scanErrorStatus(error) });
     }
     return Response.json({ error: "L'analyse a échoué." }, { status: 500 });
   }

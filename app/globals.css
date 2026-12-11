@@ -116,6 +116,14 @@
 html {
   scroll-behavior: smooth;
   -webkit-text-size-adjust: 100%;
+  /* En-tête collant (h-16, lg:h-20) : un élément ciblé ou focalisé ne doit
+   * pas finir caché dessous. */
+  scroll-padding-top: 5rem;
+}
+@media (min-width: 64rem) {
+  html {
+    scroll-padding-top: 6rem;
+  }
 }
 
 body {
@@ -752,9 +760,14 @@ html[data-motion="reduce"] *::after {
 .scan-late {
   opacity: 0;
   visibility: hidden;
-  animation: scan-late 0.4s ease-out forwards;
+  animation: scan-late 0.4s ease-out var(--scan-late-delay, 0s) forwards;
 }
 @media (prefers-reduced-motion: reduce) {
+  /* Le compteur mesure le temps, ce n'est pas un mouvement : il garde sa
+   * durée réelle au lieu de sauter à 600 s. */
+  .scan-counter {
+    animation-duration: 600s !important;
+  }
   .scan-bar {
     animation: none;
   }
@@ -769,4 +782,20 @@ html[data-motion="reduce"] *::after {
     width: 100%;
     opacity: 0.35;
   }
+}
+/* Même repli quand les animations sont coupées depuis le site
+ * (html[data-motion="reduce"] retire toute animation) : compteur réel,
+ * premier libellé fixe, message tardif affiché sans fondu après son délai. */
+html[data-motion="reduce"] .scan-counter {
+  animation: scan-count 600s linear forwards !important;
+}
+html[data-motion="reduce"] .scan-rotate > :first-child {
+  opacity: 1;
+}
+html[data-motion="reduce"] .scan-bar {
+  width: 100%;
+  opacity: 0.35;
+}
+html[data-motion="reduce"] .scan-late {
+  animation: scan-late 0.01ms var(--scan-late-delay, 0s) forwards !important;
 }

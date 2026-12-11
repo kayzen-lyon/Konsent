@@ -166,7 +166,11 @@ export function withApiAuth<T extends unknown[]>(
 
     // Journal après coup : on enregistre le statut réellement rendu, pas
     // celui qu'on espérait rendre.
-    await journal(request, auth, response.status, store);
+    // Un journal en échec ne doit pas faire perdre une réponse déjà calculée
+    // (un scan de plusieurs dizaines de secondes) : on le signale et on rend.
+    await journal(request, auth, response.status, store).catch((error: unknown) => {
+      console.error("Journal de l'API non écrit.", error);
+    });
     for (const [key, value] of Object.entries(quotaHeaders(auth))) {
       response.headers.set(key, value);
     }

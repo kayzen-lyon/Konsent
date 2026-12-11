@@ -176,7 +176,16 @@ export function ToolsMenu({ active }: { active: boolean }) {
   const preview = CAPTURES[current.id];
 
   return (
-    <div ref={wrapRef} className="relative">
+    <div
+      ref={wrapRef}
+      className="relative"
+      // Le focus qui sort du menu (Tab au-delà du dernier lien) le referme.
+      // Sans cible (clic sur un fond), c'est le gestionnaire de clic qui décide.
+      onBlur={(e) => {
+        const next = e.relatedTarget;
+        if (open && next && !wrapRef.current?.contains(next)) setOpen(false);
+      }}
+    >
       <button
         ref={buttonRef}
         type="button"
@@ -250,7 +259,7 @@ export function ToolsMenu({ active }: { active: boolean }) {
           </div>
 
           {/* ── Aperçu de l'outil survolé ou sélectionné au clavier ── */}
-          <aside aria-live="polite" className="hidden flex-col rounded-2xl bg-surface p-4 ring-1 ring-line xl:flex">
+          <aside className="hidden flex-col rounded-2xl bg-surface p-4 ring-1 ring-line xl:flex">
             <div className="overflow-hidden rounded-xl bg-paper ring-1 ring-line">
               <div aria-hidden="true" className="flex items-center gap-1.5 border-b border-line px-3 py-2">
                 <span className="h-2 w-2 rounded-full bg-line-2" />

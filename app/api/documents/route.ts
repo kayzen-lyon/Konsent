@@ -2,7 +2,8 @@ import { DISCLAIMER_SHORT } from "@/lib/disclaimer";
 import { withApiAuth } from "@/lib/api/auth";
 import { generateDocument, hasGenerator } from "@/lib/docs";
 import { runVerdictScan } from "@/lib/engine/orchestrate";
-import { ScanError } from "@/lib/engine/scan";
+import { ScanError, scanErrorStatus } from "@/lib/engine/scan";
+import { RATE_RULES, limitAnonymousByIp } from "@/lib/security/rate-limit";
 
 export const dynamic = "force-dynamic";
 
@@ -79,6 +80,11 @@ async function handleGET(request: Request) {
     );
   }
 
+  // Même plafond que /api/scan : générer un document lance une analyse
+  // complète, et cette route ne doit pas servir à contourner la limite.
+  const limited = await limitAnonymousByIp(request, RATE_RULES.scan);
+  if (limited) return limited;
+
   try {
     // La politique cookies liste les services RÉELLEMENT observés. En mode
     // statique, ceux chargés par JavaScript échappent à l'inventaire : la
@@ -102,7 +108,7 @@ async function handleGET(request: Request) {
     );
   } catch (error) {
     if (error instanceof ScanError) {
-      return Response.json({ error: error.message }, { status: 422 });
+      return Response.json({ error: error.message, code: error.code }, { status: scanErrorStatus(error) });
     }
     return Response.json({ error: "L'analyse a échoué." }, { status: 500 });
   }

@@ -17,7 +17,7 @@ import { getTool } from "@/lib/tools/catalog";
 
 // Résultats jamais mis en cache : chaque comparaison relance deux analyses.
 export const dynamic = "force-dynamic";
-export const maxDuration = 60;
+export const maxDuration = 150;
 
 export const metadata: Metadata = {
   title: "Comparer deux sites",

@@ -209,7 +209,10 @@ function FindingRow({
           <p className="tech mt-1.5 text-[9px] text-ok">Correction autonome</p>
         )}
         {rule.remediation.steps.length > 0 ? (
-          <CopyFixButton text={remediationText(rule.id, rule.title, rule.remediation.steps)} />
+          <CopyFixButton
+            text={remediationText(rule.id, rule.title, rule.remediation.steps)}
+            context={rule.title}
+          />
         ) : null}
         {report ? (
           <a
