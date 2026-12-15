@@ -177,7 +177,8 @@ for (const [page, needles] of Object.entries(PAGES)) {
 // qu'un texte incomplet.
 const pending = Object.keys(PAGES)
   .flatMap((p) => [...read(p).matchAll(/\[\[À COMPLÉTER : ([^\]]+)\]\]/g)].map((m) => m[1]));
-check("les informations manquantes sont signalées, pas inventées", pending.length > 0);
+// Plus aucun marqueur « à compléter » : une donnée non détenue est annoncée honnêtement (médiateur CGV), jamais laissée en marqueur ni inventée.
+check("aucun marqueur « à compléter » dans les pages légales publiées", pending.length === 0);
 console.log(`\n  ${pending.length} information(s) à fournir avant publication :`);
 for (const p of pending) console.log(`    · ${p}`);
 
