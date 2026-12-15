@@ -1,0 +1,15 @@
+{
+  // Configuration du Worker de konsent.kayzen-lyon.com, reconstituée le 2026-12-15 à l'identique de la
+  // production (version active 7acbce06, liaisons, date de compatibilité et drapeaux relevés avec
+  // `wrangler versions view` et l'API). Les secrets (base Neon, signatures, cron) restent côté Cloudflare :
+  // `versions upload` les conserve, ils ne sont jamais déclarés ici. Aucune tâche planifiée déclarée
+  // (la liste des planifications est vide en production). Le domaine konsent.kayzen-lyon.com est rattaché
+  // au Worker côté Cloudflare.
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "konsent",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-11-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
+  "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "konsent" }]
+}
