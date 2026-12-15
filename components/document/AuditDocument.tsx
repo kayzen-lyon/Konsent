@@ -17,7 +17,7 @@ function Cover({ m }: { m: DocumentModel }) {
     <section className="kzd-sheet kzd-cover">
       <div className="kzd-cover-top">
         <Image src={embleme} alt="Konsent by KAYZEN" height={64} priority />
-        <p className="kzd-eyebrow">KAYZEN · Lyon</p>
+        <p className="kzd-eyebrow">KAYZEN</p>
       </div>
       <div className="kzd-cover-main">
         <p className="kzd-eyebrow">Cookies, traceurs et vie privée</p>

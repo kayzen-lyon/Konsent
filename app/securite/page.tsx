@@ -6,7 +6,7 @@ export const metadata: Metadata = {
   title: "Signaler une vulnérabilité",
   description:
     "Programme de divulgation responsable de Konsent : périmètre, règles de bonne foi, engagements de l'éditeur et contact sécurité.",
-  alternates: { canonical: "/securite" },
+  alternates: { canonical: "/securite", languages: { fr: "/securite", "x-default": "/securite" } },
 };
 
 /**

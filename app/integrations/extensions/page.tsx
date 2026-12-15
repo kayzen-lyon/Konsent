@@ -10,7 +10,7 @@ export const metadata: Metadata = {
   title: "Extensions Konsent : navigateur (Chrome, Edge, Firefox) et WordPress",
   description:
     "Deux extensions open source (licence MIT) : auditer la page affichée depuis le navigateur, et suivre le score RGPD de votre site dans le tableau de bord WordPress. Permissions minimales, aucune donnée collectée.",
-  alternates: { canonical: "/integrations/extensions" },
+  alternates: { canonical: "/integrations/extensions", languages: { fr: "/integrations/extensions", "x-default": "/integrations/extensions" } },
 };
 
 /** Taille et empreinte lues au moment du rendu : jamais recopiées à la main. */

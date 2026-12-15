@@ -6,7 +6,7 @@ export const metadata: Metadata = {
   title: "Version facile à lire",
   description:
     "Konsent expliqué avec des mots simples : ce que fait Konsent, comment vérifier un site, c'est gratuit, comment demander de l'aide.",
-  alternates: { canonical: "/facile-a-lire" },
+  alternates: { canonical: "/facile-a-lire", languages: { fr: "/facile-a-lire", "x-default": "/facile-a-lire" } },
 };
 
 /**
@@ -148,7 +148,7 @@ export default function EasyReadPage() {
           <p>
             Konsent est fait par {EDITOR.tradeName}.
             <br />
-            {EDITOR.tradeName} est une petite entreprise de Lyon.
+            {EDITOR.tradeName} est une petite entreprise française.
           </p>
         </Block>
 

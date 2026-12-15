@@ -87,7 +87,7 @@ export function rssFeed(): string {
     `    <link>${xml(VEILLE_URL)}</link>`,
     `    <description>${xml(FEED_DESCRIPTION)}</description>`,
     "    <language>fr-FR</language>",
-    `    <copyright>${xml(`${EDITOR.legalName} (${EDITOR.tradeName})`)}</copyright>`,
+    `    <copyright>${xml(`${EDITOR.tradeName} EI`)}</copyright>`,
     `    <lastBuildDate>${lastUpdated().toUTCString()}</lastBuildDate>`,
     "    <ttl>60</ttl>",
     `    <atom:link href="${xml(RSS_URL)}" rel="self" type="application/rss+xml"/>`,

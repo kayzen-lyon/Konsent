@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 
 export default function PressPage() {
   const tools = FREE_TOOLS.filter((t) => t.available).length;
-  const boilerplate = `Konsent est un service d'audit automatisé RGPD, cookies et traceurs, indépendant de toute plateforme de consentement. Il observe un site comme le ferait un contrôleur — avant le choix du visiteur, après un refus, après une acceptation — et rattache chaque écart à son référentiel public de ${RULEPACK.total} règles. Konsent est édité par ${EDITOR.tradeName}, agence web et IA à Lyon.`;
+  const boilerplate = `Konsent est un service d'audit automatisé RGPD, cookies et traceurs, indépendant de toute plateforme de consentement. Il observe un site comme le ferait un contrôleur — avant le choix du visiteur, après un refus, après une acceptation — et rattache chaque écart à son référentiel public de ${RULEPACK.total} règles. Konsent est édité par ${EDITOR.tradeName}, qui conçoit des sites, des applications métier et des logiciels pour les entreprises de France et d'Europe.`;
 
   return (
     <div className="mx-auto max-w-4xl px-5 py-12 sm:py-16">
@@ -75,7 +75,7 @@ export default function PressPage() {
 
       <h2 className="display mt-12 text-2xl text-ink-2">Contact presse</h2>
       <p className="mt-4 text-[15px] leading-relaxed text-ink-2">
-        {EDITOR.director}, {EDITOR.tradeName} —{" "}
+        {EDITOR.tradeName} —{" "}
         <a href={`mailto:${EDITOR.email}?subject=${encodeURIComponent("Presse — Konsent")}`} className="text-flame">
           {EDITOR.email}
         </a>{" "}

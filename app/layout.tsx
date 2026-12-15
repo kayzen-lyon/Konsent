@@ -59,7 +59,7 @@ export const metadata: Metadata = {
     "Konsent vérifie ce que votre site dépose avant le choix du visiteur : traceurs, destinataires, juridictions. Audit RGPD gratuit, indépendant de toute CMP.",
   /* Canonique relative : chaque page se déclare elle-même, sans paramètre
    * d'URL. Évite les doublons d'indexation entre `?url=` et la page nue. */
-  alternates: { canonical: "./" },
+  alternates: { canonical: "./", languages: { fr: "./", "x-default": "./" } },
   /* Ni titre ni description ici : Next les reprend de chaque page, pour que
    * le partage d'une page interne n'affiche pas le texte de l'accueil.
    * `url` relative, résolue comme la canonique : og:url lui est identique. */

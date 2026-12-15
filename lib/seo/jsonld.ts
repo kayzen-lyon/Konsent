@@ -29,16 +29,14 @@ export function organizationJsonLd() {
     "@type": "Organization",
     "@id": ORG_ID,
     name: EDITOR.tradeName,
-    legalName: EDITOR.legalName,
     url: "https://www.kayzen-lyon.com/",
     // Logo publié par kayzen-lyon.com (référencé dans son ecosystem.json).
     logo: "https://www.kayzen-lyon.com/favicon-512x512.png",
     email: EDITOR.email,
     telephone: EDITOR.phoneE164,
-    taxID: EDITOR.siret.replace(/\s/g, ""),
     address: {
       "@type": "PostalAddress",
-      streetAddress: EDITOR.street,
+      streetAddress: EDITOR.premisesStreet,
       postalCode: EDITOR.postalCode,
       addressLocality: EDITOR.city,
       addressCountry: "FR",

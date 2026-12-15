@@ -10,7 +10,7 @@ export const metadata: Metadata = {
   title: "Générateur de registre des traitements RGPD (article 30)",
   description:
     "Constituez gratuitement votre registre des activités de traitement selon le modèle de la CNIL : une fiche par traitement, traitements types préremplis (clients, prospection, paie, recrutement, site web, newsletter, audience, vidéosurveillance, comptabilité). Export HTML, Markdown et CSV, généré dans votre navigateur.",
-  alternates: { canonical: "/outils/registre-traitements" },
+  alternates: { canonical: "/outils/registre-traitements", languages: { fr: "/outils/registre-traitements", "x-default": "/outils/registre-traitements" } },
 };
 
 const POINTS: { title: string; body: string }[] = [

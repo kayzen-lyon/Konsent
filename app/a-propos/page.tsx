@@ -37,8 +37,8 @@ export default function AboutPage() {
         L&apos;audit RGPD conçu par une agence qui fait des sites.
       </h1>
       <p className="mt-6 max-w-2xl text-lg leading-relaxed text-muted">
-        Konsent est un service de {EDITOR.tradeName}, agence web et IA à Lyon qui accompagne
-        les PME et les indépendants. Un bandeau cookies recueille le consentement ; il ne vérifie
+        Konsent est un service de {EDITOR.tradeName}, qui conçoit des sites, des applications métier
+        et des logiciels pour les PME et les indépendants de France et d&apos;Europe. Un bandeau cookies recueille le consentement ; il ne vérifie
         pas que le reste du site le respecte. Konsent a été conçu pour mesurer cet écart, de façon
         reproductible et sourcée.
       </p>

@@ -9,7 +9,7 @@ export const metadata: Metadata = {
   title: "Intégrations : API, serveur MCP, action GitHub, badge, flux RSS",
   description:
     "Branchez Konsent sur vos outils : API REST décrite en OpenAPI, serveur MCP pour les agents, action GitHub qui bloque un déploiement sur un écart critique, badge de score et flux RSS de la veille réglementaire.",
-  alternates: { canonical: "/integrations" },
+  alternates: { canonical: "/integrations", languages: { fr: "/integrations", "x-default": "/integrations" } },
 };
 
 const SITE = EDITOR.productSite;

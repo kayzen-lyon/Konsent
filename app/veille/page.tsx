@@ -13,6 +13,7 @@ export const metadata: Metadata = {
   // Remplace l'objet `alternates` du gabarit : la canonique est donc redonnée.
   alternates: {
     canonical: "./",
+    languages: { fr: "./", "x-default": "./" },
     types: {
       "application/rss+xml": [{ url: "/veille/rss.xml", title: "Veille réglementaire Konsent (RSS)" }],
       "application/feed+json": [

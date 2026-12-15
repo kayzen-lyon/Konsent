@@ -10,7 +10,7 @@ export const metadata: Metadata = {
   title: "Auto-évaluation RGPD gratuite",
   description:
     "Questionnaire gratuit sur ce qu'un scanner ne voit pas : registre, contrats de sous-traitance, droits des personnes, sécurité, violations, durées de conservation, transferts. Score par thème et plan d'action, sans aucune donnée enregistrée.",
-  alternates: { canonical: "/auto-evaluation" },
+  alternates: { canonical: "/auto-evaluation", languages: { fr: "/auto-evaluation", "x-default": "/auto-evaluation" } },
 };
 
 export default function SelfAssessmentPage() {

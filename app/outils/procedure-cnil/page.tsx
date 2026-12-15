@@ -10,7 +10,7 @@ export const metadata: Metadata = {
   title: "Simulateur de procédure CNIL : contrôle, mise en demeure, sanction",
   description:
     "Comprendre ce qui se passe après une plainte ou un contrôle de la CNIL : procès-verbal, mise en demeure, procédure simplifiée (20 000 € au plus), formation restreinte, astreinte, publicité, recours devant le Conseil d'État. Scénario pédagogique et critères de l'article 83 du RGPD, dans votre navigateur.",
-  alternates: { canonical: "/outils/procedure-cnil" },
+  alternates: { canonical: "/outils/procedure-cnil", languages: { fr: "/outils/procedure-cnil", "x-default": "/outils/procedure-cnil" } },
 };
 
 export default function CnilProcedurePage() {

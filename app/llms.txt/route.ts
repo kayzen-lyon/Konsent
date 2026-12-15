@@ -36,7 +36,7 @@ export async function GET() {
   const body = [
     "# Konsent",
     "",
-    `> Konsent est un service français d'audit technique automatisé du consentement aux cookies et traceurs (article 82 de la loi n° 78-17, RGPD). Il observe ce qui se dépose avant toute réponse du visiteur, après un refus et après une acceptation, identifie les destinataires et leur juridiction effective, et rattache chaque constat à une règle d'un référentiel public de ${RULEPACK.total} règles (version ${RULEPACK.version}). Édité par ${EDITOR.legalName} (${EDITOR.tradeName}), Lyon.`,
+    `> Konsent est un service français d'audit technique automatisé du consentement aux cookies et traceurs (article 82 de la loi n° 78-17, RGPD). Il observe ce qui se dépose avant toute réponse du visiteur, après un refus et après une acceptation, identifie les destinataires et leur juridiction effective, et rattache chaque constat à une règle d'un référentiel public de ${RULEPACK.total} règles (version ${RULEPACK.version}). Édité par ${EDITOR.tradeName}, qui conçoit des sites, des applications métier et des logiciels pour les entreprises de France et d'Europe.`,
     "",
     "Konsent produit des constats techniques, pas des qualifications juridiques : un rapport ne constitue ni une consultation juridique ni une garantie de conformité. Le service est indépendant de toute plateforme de consentement. Contenus en français.",
     "",
@@ -93,7 +93,7 @@ export async function GET() {
     "",
     "## Éditeur",
     "",
-    "KAYZEN, Lyon — https://www.kayzen-lyon.com/",
+    "KAYZEN — https://www.kayzen-lyon.com/",
     "",
   ].join("\n");
 
