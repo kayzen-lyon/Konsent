@@ -8,7 +8,7 @@ export const metadata: Metadata = {
   title: "Action GitHub Konsent : audit RGPD et cookies dans la CI",
   description:
     "Documentation de l'action GitHub konsent-scan : audit en trois phases dans un navigateur réel, entrées (url, fail-on, api-url), sorties (score, grade, critical, report) et workflow complet qui bloque un déploiement si le score régresse ou si un écart critique apparaît.",
-  alternates: { canonical: "/integrations/github" },
+  alternates: { canonical: "/integrations/github", languages: { fr: "/integrations/github", "x-default": "/integrations/github" } },
 };
 
 const ACTION = "kayzen-lyon/Konsent/.github/actions/konsent-scan@main";
@@ -102,7 +102,7 @@ const INPUTS: readonly { name: string; required: string; def: string; body: stri
   {
     name: "api-url",
     required: "non",
-    def: "https://konsent-zeta.vercel.app",
+    def: "https://konsent.kayzen-lyon.com",
     body: "Instance Konsent qui évalue l'observation contre le référentiel. À changer pour une instance auto-hébergée.",
   },
 ];

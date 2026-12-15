@@ -24,7 +24,7 @@ tout autre hôte compatible) :
       "command": "node",
       "args": ["/chemin/absolu/vers/konsent/mcp/dist/index.js"],
       "env": {
-        "KONSENT_API_URL": "https://konsent-zeta.vercel.app"
+        "KONSENT_API_URL": "https://konsent.kayzen-lyon.com"
       }
     }
   }

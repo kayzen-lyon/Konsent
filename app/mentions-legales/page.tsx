@@ -22,7 +22,7 @@ export default function LegalNoticePage() {
   return (
     <LegalPage
       title="Mentions légales"
-      updatedAt="2026-11-14"
+      updatedAt="2026-12-15"
       intro={
         <>
           Les informations ci-dessous sont publiées en application de l&apos;article 6-III de la loi
@@ -43,31 +43,31 @@ export default function LegalNoticePage() {
 
       <Article id="hebergement" heading="Hébergeur">
         <p>
-          Vercel Inc., 440 N Barranca Ave #4133, Covina, CA 91723, États-Unis —{" "}
+          Cloudflare, Inc. (Cloudflare Workers, réseau mondial), 101 Townsend Street, San Francisco,
+          CA 94107, États-Unis —{" "}
           <a
-            href="https://vercel.com"
+            href="https://www.cloudflare.com"
             className="text-flame hover:underline"
             rel="noopener noreferrer nofollow"
             target="_blank"
           >
-            vercel.com<span className="sr-only"> (nouvel onglet)</span>
+            cloudflare.com<span className="sr-only"> (nouvel onglet)</span>
           </a>
         </p>
         <p>
-          Les fonctions du site sont exécutées dans la région <code className="font-mono">cdg1</code>{" "}
-          (Paris). La base de données est opérée par Neon Inc. (société de droit américain), en
-          région <code className="font-mono">aws-eu-central-1</code> (Francfort).
+          La base de données est opérée par Neon Inc. (société de droit américain), en région{" "}
+          <code className="font-mono">aws-eu-central-1</code> (Francfort).
         </p>
         <p className="text-[14px] text-muted">
-          Vercel Inc. et Neon Inc. sont des sociétés de droit américain. Ce point est mentionné parce que le
+          Cloudflare, Inc. et Neon Inc. sont des sociétés de droit américain. Ce point est mentionné parce que le
           présent site relève précisément les rattachements capitalistiques hors Union européenne
           chez les autres : le taire ici serait incohérent.
         </p>
       </Article>
 
-      <Article id="domaine" heading="Nom de domaine et DNS">
+      <Article id="domaine" heading="Nom de domaine">
         <p>
-          IONOS SARL, 7 place de la Gare, 57200 Sarreguemines, France — téléphone 0970 808 911 —{" "}
+          IONOS SARL, 7 place de la Gare, 57200 Sarreguemines, France — téléphone 09 70 80 89 11 —{" "}
           <a
             href="https://www.ionos.fr"
             className="text-flame hover:underline"

@@ -85,12 +85,12 @@ export function buildVCard(): string {
     // ADR a sept composantes séparées par des points-virgules, dans un ordre
     // fixe : boîte postale ; complément ; rue ; ville ; région ; code postal ;
     // pays. Les composantes vides restent présentes, sans quoi tout décale.
-    `ADR;TYPE=work:;;${escapeValue(EDITOR.street)};${escapeValue(EDITOR.city)};;${escapeValue(EDITOR.postalCode)};${escapeValue(EDITOR.country)}`,
+    `ADR;TYPE=work:;;${escapeValue(EDITOR.premisesStreet)};${escapeValue(EDITOR.city)};;${escapeValue(EDITOR.postalCode)};${escapeValue(EDITOR.country)}`,
     `TEL;TYPE=work,voice;VALUE=uri:tel:${EDITOR.phoneE164}`,
     `EMAIL;TYPE=work:${escapeValue(EDITOR.email)}`,
     `URL;TYPE=work:${escapeValue(EDITOR.agencySite)}`,
     `NOTE:${escapeValue(
-      `${EDITOR.legalName}, ${EDITOR.legalForm} — SIREN ${EDITOR.siren}, SIRET ${EDITOR.siret}, APE ${EDITOR.apeCode}, ${EDITOR.vatMention}.`,
+      `${EDITOR.tradeName} EI, ${EDITOR.legalForm} — SIREN ${EDITOR.siren}, SIRET ${EDITOR.siret}, APE ${EDITOR.apeCode}, ${EDITOR.vatMention}.`,
     )}`,
     // REV est figée à la date de dernière modification du bloc d'identité, et
     // non à `Date.now()` : une fiche dont l'horodatage change à chaque

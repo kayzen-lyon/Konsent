@@ -112,7 +112,7 @@ export default function ContactPage() {
             {EDITOR.phone}
           </a>
           <br />
-          Adresse : {EDITOR.street}, {EDITOR.postalCode} {EDITOR.city}
+          Adresse : {EDITOR.premisesStreet}, {EDITOR.postalCode} {EDITOR.city}
         </p>
       </Article>
     </LegalPage>

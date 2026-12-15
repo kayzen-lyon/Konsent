@@ -152,8 +152,6 @@ export function PendingReview() {
     <p className="rounded-lg border-l-2 border-warn bg-warn-bg px-4 py-3 text-[13px] leading-relaxed text-warn">
       <strong>Version en attente de validation juridique.</strong> Ce texte a été rédigé à partir
       des textes applicables mais n&apos;a pas encore été relu par un avocat en droit du numérique.
-      Les clauses marquées <code className="font-mono">[[À COMPLÉTER]]</code> appellent une
-      information que seul l&apos;éditeur détient.
     </p>
   );
 }

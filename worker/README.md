@@ -78,7 +78,7 @@ que le moteur statique, et reste transmissible à la main :
 
 ```bash
 node --experimental-strip-types src/index.ts https://exemple.fr \
-  | curl -s -X POST https://konsent-zeta.vercel.app/api/ingest \
+  | curl -s -X POST https://konsent.kayzen-lyon.com/api/ingest \
       -H 'Content-Type: application/json' --data-binary @- \
   | node -e "let d='';process.stdin.on('data',c=>d+=c).on('end',()=>{
       const j=JSON.parse(d);

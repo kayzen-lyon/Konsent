@@ -22,8 +22,7 @@ import QRCode from "qrcode";
 
 const EDITOR = {
   tradeName: "KAYZEN",
-  director: "Tarek BELHADJ",
-  street: "6 rue Pierre Termier",
+  street: "6 rue de Bourgogne",
   postalCode: "69009",
   city: "Lyon",
   phoneE164: "+33487776861",
@@ -40,8 +39,8 @@ const EDITOR = {
 const vcardText = [
   "BEGIN:VCARD",
   "VERSION:3.0",
-  `N:BELHADJ;Tarek;;;`,
-  `FN:${EDITOR.director}`,
+  `N:;${EDITOR.tradeName};;;`,
+  `FN:${EDITOR.tradeName}`,
   `ORG:${EDITOR.tradeName}`,
   `TEL;TYPE=WORK,VOICE:${EDITOR.phoneE164}`,
   `EMAIL;TYPE=WORK:${EDITOR.email}`,
@@ -70,7 +69,7 @@ const placeId = process.env.KONSENT_GOOGLE_PLACE_ID ?? null;
  * la recherche Google de la fiche KAYZEN, qui ouvre ses avis. */
 const reviewsUrl = placeId
   ? `https://search.google.com/local/writereview?placeid=${encodeURIComponent(placeId)}`
-  : "https://www.google.com/search?q=Kayzen+Lyon+6+rue+Pierre+Termier+avis&hl=fr";
+  : "https://www.google.com/search?q=KAYZEN+6+rue+de+Bourgogne+Lyon+avis&hl=fr";
 
 const TARGETS = [
   { key: "site", label: "Site Konsent", url: EDITOR.productSite },

@@ -130,7 +130,7 @@ export function ContactCard() {
         <div className="space-y-5 px-6 py-5">
           <address className="space-y-2 not-italic">
             <p className="text-[14px] leading-relaxed text-ink-2">
-              {EDITOR.street}
+              {EDITOR.premisesStreet}
               <br />
               {EDITOR.postalCode} {EDITOR.city}
             </p>
@@ -171,7 +171,7 @@ export function ContactCard() {
           </div>
 
           <p className="text-[11px] leading-relaxed text-muted">
-            {EDITOR.legalName} · SIREN {EDITOR.siren} · SIRET {EDITOR.siret} · {EDITOR.vatMention}
+            {EDITOR.tradeName} EI · SIREN {EDITOR.siren} · SIRET {EDITOR.siret} · {EDITOR.vatMention}
           </p>
         </div>
       </dialog>
@@ -196,7 +196,7 @@ const QR_TABS = [
   {
     code: "maps",
     label: "Itinéraire",
-    caption: "Itinéraire vers nos bureaux, à Lyon",
+    caption: "Itinéraire vers nos locaux",
     href: getQr("maps")?.url ?? "",
     action: "Ouvrir dans Maps",
   },

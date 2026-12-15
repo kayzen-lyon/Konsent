@@ -396,7 +396,7 @@ function editorName(c: LegalNoticeConfig, t: DocTracker): string {
 }
 
 function vatLine(c: LegalNoticeConfig, t: DocTracker): string {
-  if (c.vatMode === "franchise") return "TVA non applicable, article 293 B du code général des impôts.";
+  if (c.vatMode === "franchise") return "TVA non applicable, article L. 233-3 du code des impositions sur les biens et services (CIBS).";
   if (c.vatMode === "non-assujetti") return "Non assujetti à la taxe sur la valeur ajoutée.";
   return `Numéro de TVA intracommunautaire : ${t.val(c.vatNumber, "numéro de TVA intracommunautaire")}`;
 }

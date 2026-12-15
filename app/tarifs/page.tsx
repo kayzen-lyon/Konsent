@@ -147,7 +147,7 @@ export default function PricingPage() {
           </table>
         </div>
         <p className="mt-3 text-xs text-muted">
-          Tarifs indicatifs nets — TVA non applicable, art. 293 B du CGI — susceptibles d&apos;évoluer selon le périmètre réel.
+          Tarifs indicatifs nets — TVA non applicable, art. L. 233-3 du CIBS — susceptibles d&apos;évoluer selon le périmètre réel.
         </p>
       </section>
 

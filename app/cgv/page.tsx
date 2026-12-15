@@ -237,13 +237,10 @@ export default function SalesTermsPage() {
           amiable d&apos;un litige, après avoir tenté de le résoudre directement.
         </p>
         <p>
-          Médiateur désigné : [[À COMPLÉTER : dénomination, adresse postale et adresse du site du
-          médiateur de la consommation auquel l&apos;entreprise adhère]]
-        </p>
-        <p className="text-[14px] text-muted">
-          L&apos;adhésion à un dispositif de médiation est une obligation légale pour tout
-          professionnel vendant à des consommateurs. Ce champ ne peut pas être deviné : il suppose
-          une adhésion effective, sans quoi la mention serait fausse.
+          Aucune offre payante n&apos;est vendue à ce jour (voir l&apos;introduction de ces
+          conditions). Avant toute ouverture de la vente à des consommateurs, {EDITOR.tradeName}{" "}
+          indiquera ici le médiateur de la consommation auquel l&apos;entreprise adhère, et ces
+          conditions seront republiées.
         </p>
         <p>
           Plateforme européenne de règlement en ligne des litiges :{" "}

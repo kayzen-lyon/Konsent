@@ -166,7 +166,7 @@ export default function PrivacyPage() {
       <section className="mt-8">
         <h2 className="text-lg font-semibold text-ink-2">Transferts hors Union européenne</h2>
         <p className="mt-2 text-[15px] leading-relaxed text-ink-2">
-          Ce site est hébergé par Vercel Inc., société établie aux États-Unis. Les journaux
+          Ce site est servi par Cloudflare, Inc., société établie aux États-Unis. Les journaux
           techniques peuvent donc faire l&apos;objet d&apos;un transfert hors de l&apos;Espace
           économique européen, encadré par les garanties applicables au titre du chapitre V du
           RGPD. Nous le mentionnons parce que nous reprochons précisément aux autres de ne pas

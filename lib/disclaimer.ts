@@ -42,20 +42,22 @@ export const EDITOR = {
   siret: "493 857 262 00098",
   apeCode: "62.01Z",
   /** Franchise en base : aucune TVA facturée, aucun numéro intracommunautaire affiché. */
-  vatMention: "TVA non applicable, art. 293 B du CGI",
+  vatMention: "TVA non applicable, art. L. 233-3 du CIBS",
   address: "6 rue Pierre Termier, 69009 Lyon",
   street: "6 rue Pierre Termier",
   postalCode: "69009",
   city: "Lyon",
   country: "France",
   premises: "6 rue de Bourgogne, 69009 Lyon",
+  /** Rue des locaux (contact, carte, itinéraire) : le siège ne sert qu'aux documents juridiques. */
+  premisesStreet: "6 rue de Bourgogne",
   phone: "+33 4 87 77 68 61",
   /** Format E.164, pour les liens `tel:` et la fiche vCard. */
   phoneE164: "+33487776861",
   email: "contact@kayzen-lyon.fr",
   product: "Konsent",
   productSite: "https://konsent.kayzen-lyon.com",
-  agencySite: "https://internet.kayzen-lyon.fr",
-  agencyName: "Kayzen Web",
+  agencySite: "https://www.kayzen-lyon.com",
+  agencyName: "KAYZEN",
   groupSite: "https://www.kayzen-lyon.com",
 } as const;

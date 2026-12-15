@@ -464,7 +464,7 @@ const LEGAL_FORMS = ["SAS", "SASU", "SARL", "EURL", "SA", "SNC", "SCI", "SELARL"
 
 const VAT_OPTIONS: readonly { id: VatMode; label: string }[] = [
   { id: "numero", label: "Assujetti : numéro de TVA intracommunautaire" },
-  { id: "franchise", label: "Franchise en base (« TVA non applicable, art. 293 B du CGI »)" },
+  { id: "franchise", label: "Franchise en base (« TVA non applicable, art. L. 233-3 du CIBS »)" },
   { id: "non-assujetti", label: "Non assujetti à la TVA" },
 ];
 
