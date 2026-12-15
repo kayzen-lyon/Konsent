@@ -3,8 +3,8 @@ import localFont from "next/font/local";
 import { EDITOR } from "@/lib/disclaimer";
 import { MotionProvider } from "@/components/bits/MotionProvider";
 import { Header } from "@/components/site/Header";
-import { Footer, type EcosystemGroup } from "@/components/site/Footer";
-import { getEcosystem, groupByCategory, withRef } from "@/lib/ecosystem";
+import { Footer } from "@/components/site/Footer";
+import { AccessibilityToggle } from "@/components/site/AccessibilityToggle";
 import { Toaster } from "@/components/site/Toaster";
 import { THEME_BOOT_SCRIPT } from "@/components/site/theme";
 import "./globals.css";
@@ -76,20 +76,7 @@ export const metadata: Metadata = {
   robots: { index: true, follow: true },
 };
 
-export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  // Lu côté serveur : le pied de page reçoit des liens déjà construits.
-  const ecosystem: EcosystemGroup[] = groupByCategory(await getEcosystem()).map(
-    ([category, apps]) => ({
-      category,
-      apps: apps.map((a) => ({
-        name: a.nom,
-        // Une application annoncée n'a pas encore de page : pas de lien.
-        href: a.statut === "bientot" ? null : withRef(a.url),
-        status: a.statut,
-      })),
-    }),
-  );
-
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html
       lang="fr"
@@ -119,10 +106,11 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         </nav>
         <MotionProvider>
           <Header />
-          <main id="contenu" tabIndex={-1} className="outline-none">
+          <main id="contenu" tabIndex={-1} className="pt-[var(--header-h)] outline-none">
             {children}
           </main>
-          <Footer ecosystem={ecosystem} />
+          <Footer />
+          <AccessibilityToggle />
           <Toaster />
         </MotionProvider>
       </body>

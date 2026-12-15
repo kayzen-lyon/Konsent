@@ -105,7 +105,7 @@ export default function SimulatorPage() {
             </div>
           </div>
 
-          <div className="lg:sticky lg:top-24">
+          <div className="lg:sticky lg:top-[calc(var(--topbanner-h)+var(--header-h)+1rem)]">
             <FineSimulator />
           </div>
         </div>

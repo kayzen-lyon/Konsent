@@ -7,6 +7,7 @@ import { ScanForm } from "@/components/ScanForm";
 import { HeroCelestial } from "@/components/hero/HeroCelestial";
 import { DefileOutils, SceneOutils } from "@/components/immersive/SceneOutils";
 import { RULEPACK } from "@/lib/rulepack";
+import { APPOINTMENT_LABEL, GROUP_LINKS } from "@/lib/groupe";
 import { FREE_TOOLS } from "@/lib/tools/catalog";
 import { COOKIES } from "@/lib/seo/cookies";
 import { faqPageJsonLd, softwareApplicationJsonLd } from "@/lib/seo/jsonld";
@@ -153,7 +154,19 @@ export default function HomePage() {
       <HeroCelestial
         title="Votre bandeau gère le consentement. Konsent vérifie ce qui passe derrière."
         subtitle="Ce qui se dépose avant la réponse de vos visiteurs, ce qui continue après leur refus, et qui reçoit leurs données. Constats factuels, références à l'appui."
-        action={<ScanForm tone="dark" />}
+        action={
+          <>
+            <ScanForm tone="dark" />
+            <p className="mt-4 text-center">
+              <a
+                href={GROUP_LINKS.appointment}
+                className="font-display inline-flex min-h-11 items-center rounded-full border-2 border-[#8496b3] px-5 text-sm font-semibold text-white transition-colors hover:bg-white/10"
+              >
+                {APPOINTMENT_LABEL}
+              </a>
+            </p>
+          </>
+        }
         footer={
           <>
             <dl className="mt-8 grid w-full grid-cols-2 gap-px overflow-hidden rounded-xl bg-[#34507a] ring-1 ring-[#34507a] sm:grid-cols-4">
@@ -173,7 +186,7 @@ export default function HomePage() {
             </dl>
 
             <p className="mt-6 text-center text-sm text-[#c3cedd]">
-              Développé par{" "}
+              Édité par{" "}
               <a
                 href="https://www.kayzen-lyon.com"
                 target="_blank"
@@ -181,8 +194,7 @@ export default function HomePage() {
                 className="font-semibold text-white underline underline-offset-2 transition-colors hover:text-flame-soft"
               >
                 KAYZEN<span className="sr-only"> (nouvel onglet)</span>
-              </a>{" "}
-              — agence web &amp; IA à Lyon
+              </a>
             </p>
           </>
         }

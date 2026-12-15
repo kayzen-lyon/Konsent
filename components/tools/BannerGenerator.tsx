@@ -281,7 +281,7 @@ export default function BannerGenerator() {
           </fieldset>
         </form>
 
-        <section aria-labelledby="bg-preview-title" className="lg:sticky lg:top-24 lg:self-start">
+        <section aria-labelledby="bg-preview-title" className="lg:sticky lg:top-[calc(var(--topbanner-h)+var(--header-h)+1rem)] lg:self-start">
           <h2 id="bg-preview-title" className="display text-xl text-ink-2">
             Aperçu en direct
           </h2>

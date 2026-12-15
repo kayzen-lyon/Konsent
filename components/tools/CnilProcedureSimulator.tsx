@@ -171,7 +171,7 @@ export default function CnilProcedureSimulator() {
 
         <section
           aria-labelledby={resultId}
-          className="rounded-3xl border border-line bg-surface p-5 sm:p-6 lg:sticky lg:top-24 lg:self-start"
+          className="rounded-3xl border border-line bg-surface p-5 sm:p-6 lg:sticky lg:top-[calc(var(--topbanner-h)+var(--header-h)+1rem)] lg:self-start"
         >
           <p className="tech text-[10px] text-accent">Scénario le plus vraisemblable</p>
           <h2 id={resultId} className="display mt-2 text-2xl text-ink-2">

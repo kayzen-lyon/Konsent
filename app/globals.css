@@ -113,17 +113,28 @@
   --default-transition-timing-function: ease;
 }
 
+:root {
+  /* Ossature fixe (bandeau haut + en-tête), identique à www. */
+  --topbanner-h: 36px;
+  --header-h: 64px;
+}
+@media (min-width: 64rem) {
+  :root {
+    --header-h: 80px;
+  }
+}
+/* Sous 360 px, le bandeau haut est retiré (TopBanner.tsx). */
+@media (max-width: 359.98px) {
+  :root {
+    --topbanner-h: 0px;
+  }
+}
+
 html {
   scroll-behavior: smooth;
   -webkit-text-size-adjust: 100%;
-  /* En-tête collant (h-16, lg:h-20) : un élément ciblé ou focalisé ne doit
-   * pas finir caché dessous. */
-  scroll-padding-top: 5rem;
-}
-@media (min-width: 64rem) {
-  html {
-    scroll-padding-top: 6rem;
-  }
+  /* Bandeau + en-tête fixes : un élément ciblé ou focalisé ne doit pas finir caché dessous. */
+  scroll-padding-top: calc(var(--topbanner-h) + var(--header-h) + 1rem);
 }
 
 body {
@@ -552,9 +563,9 @@ a.text-flame:not([class*="rounded"]) {
  * l'affichent simplement pas. */
 .scroll-progress {
   position: fixed;
-  inset: 0 0 auto 0;
-  height: 3px;
-  z-index: 60;
+  inset: var(--topbanner-h) 0 auto 0;
+  height: 2px;
+  z-index: 80;
   transform-origin: 0 50%;
   transform: scaleX(0);
   background: var(--color-flame);
@@ -798,4 +809,121 @@ html[data-motion="reduce"] .scan-bar {
 }
 html[data-motion="reduce"] .scan-late {
   animation: scan-late 0.01ms var(--scan-late-delay, 0s) forwards !important;
+}
+
+/* ═══════════════ Enveloppe KAYZEN commune ═══════════════
+ * Bandeau, en-tête, menus, pied de page : repris de www.kayzen-lyon.com
+ * (kayzen-cf, src/index.css). */
+
+/* Lien souligné qui s'étire depuis la gauche (.link-grow), identique à www */
+.link-grow {
+  position: relative;
+}
+.link-grow::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -2px;
+  height: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+a:hover .link-grow::after,
+a:focus-visible .link-grow::after,
+button:hover .link-grow::after,
+button:focus-visible .link-grow::after {
+  transform: scaleX(1);
+}
+
+/* Chrome flottant : l'en-tête est un matériau, le contenu défile dessous, visible à travers
+ * un flou saturé. Le flou est porté par un pseudo-élément : `backdrop-filter` sur l'en-tête
+ * lui-même en ferait le bloc conteneur des panneaux en `position: fixed` (menu des outils).
+ * Le filet inférieur n'existe que lorsque du contenu passe dessous (`data-scrolled`). */
+.site-chrome {
+  background: transparent;
+  border-bottom: 1px solid transparent;
+  transition:
+    border-color 0.3s ease,
+    transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.site-chrome::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: color-mix(in srgb, var(--color-paper) 99%, transparent);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  backdrop-filter: blur(20px) saturate(180%);
+}
+.site-chrome[data-scrolled="true"] {
+  border-bottom-color: var(--color-line);
+}
+@supports not (backdrop-filter: blur(1px)) {
+  .site-chrome::before {
+    background: color-mix(in srgb, var(--color-paper) 98%, transparent);
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .site-chrome::before {
+    background: var(--color-paper);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+@media (prefers-contrast: more) {
+  .site-chrome::before {
+    background: var(--color-paper);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .site-chrome[data-scrolled="true"] {
+    border-bottom-color: var(--color-line-2);
+  }
+}
+
+/* Méga-menu et panneau mobile : suspendus à l'en-tête, ils en descendent. */
+@keyframes mega-enter-kf {
+  from { opacity: 0; transform: translate3d(0, -8px, 0) scale(0.985); }
+  to   { opacity: 1; transform: none; }
+}
+.mega-menu-active { transform-origin: 50% 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .mega-menu-active { animation: mega-enter-kf 0.28s cubic-bezier(0.16, 1, 0.3, 1) both; }
+}
+@keyframes menu-panel-enter-kf {
+  from { opacity: 0; transform: translate3d(0, -12px, 0); }
+  to   { opacity: 1; transform: none; }
+}
+.menu-panel-enter { transform-origin: 50% 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .menu-panel-enter { animation: menu-panel-enter-kf 0.3s cubic-bezier(0.16, 1, 0.3, 1) both; }
+}
+
+/* Révélation du pied de page (identique à www). L'état par défaut est l'état final : les
+ * animations ne s'ajoutent que sous `prefers-reduced-motion: no-preference`, et seul un
+ * groupe hors écran porte `data-inview="false"`. Transform, opacity et clip-path
+ * uniquement ; jouées une seule fois. */
+@keyframes mr-clip-in {
+  from { clip-path: inset(0 0 100% 0); transform: translate3d(0, 14px, 0); }
+  to   { clip-path: inset(-2% 0 -6% 0); transform: translate3d(0, 0, 0); }
+}
+@keyframes mr-pop-in {
+  from { opacity: 0; transform: translate3d(0, 12px, 0) scale(0.95); }
+  to   { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion="reduce"]) [data-inview="false"] .rv-clip { clip-path: inset(0 0 100% 0); transform: translate3d(0, 14px, 0); }
+  html:not([data-motion="reduce"]) [data-inview="true"] .rv-clip {
+    animation: mr-clip-in 0.85s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+    animation-delay: var(--d, 0s);
+  }
+  html:not([data-motion="reduce"]) [data-inview="false"] .rv-pop { opacity: 0; transform: translate3d(0, 12px, 0) scale(0.95); }
+  html:not([data-motion="reduce"]) [data-inview="true"] .rv-pop {
+    animation: mr-pop-in 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) backwards;
+    animation-delay: var(--d, 0s);
+  }
 }

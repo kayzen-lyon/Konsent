@@ -149,3 +149,25 @@ export const Scale = (p: P) => (
     <path d="M12 3v18M7 21h10M3 7h18M6 7l-3 7a3.5 3.5 0 0 0 6 0L6 7ZM18 7l-3 7a3.5 3.5 0 0 0 6 0l-3-7Z" />
   </Svg>
 );
+
+export const ArrowRight = (p: P) => (
+  <Svg {...p}>
+    <path d="M5 12h14" />
+    <path d="m13 6 6 6-6 6" />
+  </Svg>
+);
+
+export const ChevronDown = (p: P) => (
+  <Svg {...p}>
+    <path d="m6 9 6 6 6-6" />
+  </Svg>
+);
+
+export const Accessibility = (p: P) => (
+  <Svg {...p}>
+    <circle cx="12" cy="4.5" r="1.8" />
+    <path d="M5 8.5h14" />
+    <path d="M12 8.5V14" />
+    <path d="m9 21 3-7 3 7" />
+  </Svg>
+);

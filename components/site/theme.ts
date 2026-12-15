@@ -1,13 +1,14 @@
 /**
- * Thème clair / sombre / système, comme sur Nexus.
+ * Thème clair / sombre, comme sur www.kayzen-lyon.com.
  *
  * Rien n'est écrit tant que le visiteur ne choisit pas : par défaut, le site
- * s'affiche en thème clair. « Système » suit `prefers-color-scheme`. Le choix explicite est
+ * s'affiche en thème clair, jamais selon le réglage du système (une ancienne valeur
+ * « system » mémorisée est lue comme « clair »). Le choix explicite est
  * conservé dans `localStorage` — stockage strictement nécessaire à une
  * fonction demandée par l'utilisateur (art. 82 de la loi Informatique et
  * Libertés), donc exempté de consentement, et jamais transmis au serveur.
  */
-export type ThemeChoice = "light" | "dark" | "system";
+export type ThemeChoice = "light" | "dark";
 
 export const THEME_KEY = "konsent-theme";
 
@@ -24,7 +25,7 @@ export const PREF_KEYS = {
 export type PrefName = keyof typeof PREF_KEYS;
 
 /** Script exécuté avant le premier rendu, pour éviter le flash de thème. */
-export const THEME_BOOT_SCRIPT = `(function(){try{var t=localStorage.getItem("${THEME_KEY}");var d=t==="dark"||(t==="system"&&matchMedia("(prefers-color-scheme: dark)").matches);var h=document.documentElement;h.classList.toggle("dark",d);var k={text:"${PREF_KEYS.text}",contrast:"${PREF_KEYS.contrast}",motion:"${PREF_KEYS.motion}"};for(var n in k){var v=localStorage.getItem(k[n]);if(v)h.dataset[n]=v;}}catch(e){}})();`;
+export const THEME_BOOT_SCRIPT = `(function(){try{var t=localStorage.getItem("${THEME_KEY}");var d=t==="dark";var h=document.documentElement;h.classList.toggle("dark",d);var k={text:"${PREF_KEYS.text}",contrast:"${PREF_KEYS.contrast}",motion:"${PREF_KEYS.motion}"};for(var n in k){var v=localStorage.getItem(k[n]);if(v)h.dataset[n]=v;}}catch(e){}})();`;
 
 export function readPref(name: PrefName): string | null {
   try {
@@ -50,7 +51,7 @@ export function applyPref(name: PrefName, value: string | null) {
 export function readTheme(): ThemeChoice {
   try {
     const t = localStorage.getItem(THEME_KEY);
-    return t === "dark" || t === "system" ? t : "light";
+    return t === "dark" ? "dark" : "light";
   } catch {
     return "light";
   }
@@ -64,9 +65,6 @@ export function applyTheme(choice: ThemeChoice) {
   } catch {
     /* stockage indisponible : le choix vaut pour la page en cours */
   }
-  const dark =
-    choice === "dark" ||
-    (choice === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches);
-  document.documentElement.classList.toggle("dark", dark);
+  document.documentElement.classList.toggle("dark", choice === "dark");
   window.dispatchEvent(new CustomEvent("konsent-theme", { detail: choice }));
 }

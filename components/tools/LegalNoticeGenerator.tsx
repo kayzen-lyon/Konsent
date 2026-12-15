@@ -297,7 +297,7 @@ export function DocOutput({ doc, fileBase }: { doc: GeneratedDoc; fileBase: stri
   return (
     <section
       aria-labelledby={titleId}
-      className="rounded-3xl border border-line bg-surface p-5 sm:p-6 lg:sticky lg:top-24 lg:self-start"
+      className="rounded-3xl border border-line bg-surface p-5 sm:p-6 lg:sticky lg:top-[calc(var(--topbanner-h)+var(--header-h)+1rem)] lg:self-start"
     >
       <div className="flex flex-wrap items-baseline justify-between gap-3">
         <h2 id={titleId} className="display text-xl text-ink-2">

@@ -276,7 +276,7 @@ export function ReportView({
         {/* Sommaire du rapport : ancres vers chaque partie. */}
         <nav
           aria-label="Sommaire du rapport"
-          className="sticky top-16 z-30 -mx-5 mb-8 overflow-x-auto border-y border-line bg-paper/90 px-5 py-2 backdrop-blur-sm lg:top-20 print:hidden"
+          className="sticky top-[calc(var(--topbanner-h)+var(--header-h))] z-30 -mx-5 mb-8 overflow-x-auto border-y border-line bg-paper/90 px-5 py-2 backdrop-blur-sm print:hidden"
         >
           <ul className="flex gap-1 whitespace-nowrap">
             {[
