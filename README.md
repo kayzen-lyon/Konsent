@@ -1,6 +1,16 @@
-# Konsent
+<h1 align="center">Konsent</h1>
 
-**Audit automatisé RGPD, cookies et traceurs — auditeur indépendant de toute plateforme de consentement.**
+<p align="center"><b>Audit RGPD, cookies et traceurs : ce qui se dépose avant la réponse du visiteur, ce qui continue après son refus, et qui reçoit ses données. Indépendant de toute plateforme de consentement (CMP).</b></p>
+
+<p align="center">
+  <a href="https://konsent.kayzen-lyon.com"><img src="https://img.shields.io/badge/Site-konsent.kayzen--lyon.com-B7481F" alt="Site : konsent.kayzen-lyon.com"></a>
+  <a href="LICENSE.md"><img src="https://img.shields.io/badge/Licence-FSL--1.1--MIT-1F3B61" alt="Licence : FSL-1.1-MIT"></a>
+  <a href="https://konsent.kayzen-lyon.com"><img src="https://img.shields.io/badge/Plateformes-Web-0BBE6D" alt="Plateformes : Web"></a>
+</p>
+
+<p align="center">
+  <a href="https://konsent.kayzen-lyon.com"><img src="docs/captures/apercu-site.png" alt="Capture d'écran du site Konsent" width="860"></a>
+</p>
 
 Édité par KAYZEN (Tarek BELHADJ, entrepreneur individuel) — identité de référence : `EDITOR` dans `lib/disclaimer.ts`.
 
@@ -342,3 +352,13 @@ modifier et le redistribuer pour tout usage **autre qu'un service concurrent**.
 Chaque version devient librement utilisable sous **licence MIT deux ans après
 sa publication**. Les extensions de [`extensions/`](extensions/) restent sous
 licence MIT.
+
+---
+
+<!-- kayzen-ecosysteme -->
+## Écosystème KAYZEN
+
+Ce projet fait partie des outils publiés par [KAYZEN](https://www.kayzen-lyon.com), agence web et studio produit à Lyon (Tarek Belhadj).
+Autres outils : [Kleaner](https://kleaner.kayzen-lyon.com) (nettoyeur PC) · [KAYZEN Flux](https://flux.kayzen-lyon.com) (vidéos et musiques) · [DocuSûr](https://docusur.kayzen-lyon.com) (PDF locaux) · [Kreate](https://kreate.kayzen-lyon.com) (DESIGN.md) · [Konsent](https://konsent.kayzen-lyon.com) (audit RGPD) · [Kloud](https://kloud.kayzen-lyon.com) (Telegram en lecteur) · [Sillage](https://sillage.kayzen-lyon.com) (audience sans cookie) · [Nexus](https://nexus.kayzen-lyon.com) (SEO et IA) · [Sentinel](https://sentinel.kayzen-lyon.com) (pentest IA) · [Omnillink](https://omnillink.kayzen-lyon.com) (API de liens) · [Kosmos](https://kosmos.kayzen-lyon.com) (astronomie).
+
+Un site, une application ou un outil sur mesure ? [Parlons-en](https://www.kayzen-lyon.com/contact) · contact@kayzen-lyon.fr
