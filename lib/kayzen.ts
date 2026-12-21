@@ -32,6 +32,13 @@ export const OFFRES_SECOURS: Offre[] = [
   { id: 'kayzen_pro', nom: 'KAYZEN Pro', prix: '29 €/mois ou 290 €/an', type: 'abonnement', acces: 'Les outils pro KAYZEN, plus Kortex et Synaptik' },
 ]
 
+export type EtatQuota = {
+  /** pro = offre active ; gratuit = quota en cours ; bloque = quota épuisé ; repli = service compte injoignable */
+  niveau: 'pro' | 'gratuit' | 'bloque' | 'repli'
+  restant?: number | null
+  connecte?: boolean
+}
+
 type KayzenGlobal = {
   moi?: () => Promise<unknown>
   essai?: (...a: unknown[]) => Promise<unknown>
@@ -71,6 +78,30 @@ export function chargerCompte(): Promise<KayzenGlobal | null> {
   return chargement
 }
 
+/**
+ * Essai d'un visiteur SANS compte, décompté par le navigateur lui-même (empreinte du jour calculée par
+ * compte.kayzen-lyon.com sur la vraie adresse du visiteur ; relayée par le serveur du site, elle serait
+ * commune à tous les visiteurs). Avec un compte, c'est le serveur du site qui décompte (cookie kz_session).
+ * Renvoie null quand rien n'est à faire ici (compte connecté, ou service injoignable : l'outil marche comme avant).
+ * kayzen-compte.js envoie lui-même à Sillage les événements « essai » et « quota_atteint ».
+ */
+export async function essaiSansCompte(site: string, action = 'audit'): Promise<EtatQuota | null> {
+  const k = await chargerCompte()
+  if (!k?.moi || !k.essai) return null
+  try {
+    const moi = (await k.moi()) as { connecte?: boolean } | null
+    if (moi?.connecte) return null
+    const e = (await k.essai(action, { site, bandeau: false })) as { autorise?: boolean; restant?: number; illimite?: boolean } | null
+    if (!e || typeof e.autorise !== 'boolean') return null
+    if (e.illimite) return { niveau: 'pro' }
+    return e.autorise
+      ? { niveau: 'gratuit', restant: typeof e.restant === 'number' ? e.restant : null, connecte: false }
+      : { niveau: 'bloque', restant: 0, connecte: false }
+  } catch {
+    return null
+  }
+}
+
 /** Événement Sillage (essai, quota_atteint, paiement_ouvert…) ; sans effet si Sillage est absent. */
 export function evenement(nom: string, donnees?: Record<string, unknown>) {
   try { window.sillage?.evenement?.(nom, donnees) } catch { /* mesure facultative */ }
@@ -106,10 +137,11 @@ export async function connexion() {
 
 /** Ouvre le paiement Stripe (mode test tant que Tarek n'a pas validé le compte réel). */
 export async function payer(offre: OffreId, contexte?: Record<string, unknown>) {
-  evenement('paiement_ouvert', { offre, ...contexte })
   const k = await chargerCompte()
   const u = new URL(retour()); u.searchParams.set('achat', offre)
+  // kayzen-compte.js mesure lui-même « paiement_ouvert » ; sinon, on le mesure ici.
   if (k?.payer) { k.payer(offre, { retour: u.toString(), ...contexte }); return }
+  evenement('paiement_ouvert', { offre, ...contexte })
   try {
     const r = await fetch(`${COMPTE_URL}/api/paiement`, {
       method: 'POST',
