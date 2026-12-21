@@ -22,8 +22,8 @@ const isDev = process.env.NODE_ENV === "development";
  * en ligne.
  */
 const scriptSrc = isDev
-  ? "script-src 'self' 'unsafe-inline' 'unsafe-eval'"
-  : "script-src 'self' 'unsafe-inline'";
+  ? "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://compte.kayzen-lyon.com"
+  : "script-src 'self' 'unsafe-inline' https://compte.kayzen-lyon.com";
 
 const securityHeaders = [
   { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains; preload" },
@@ -42,10 +42,11 @@ const securityHeaders = [
       "style-src 'self' 'unsafe-inline'",
       "img-src 'self' data:",
       "font-src 'self' data:",
-      "connect-src 'self'",
+      "connect-src 'self' https://compte.kayzen-lyon.com",
       "frame-ancestors 'none'",
       "base-uri 'self'",
-      "form-action 'self'",
+      "form-action 'self' https://compte.kayzen-lyon.com https://checkout.stripe.com",
+      "frame-src https://compte.kayzen-lyon.com https://js.stripe.com https://checkout.stripe.com",
     ].join("; "),
   },
 ];

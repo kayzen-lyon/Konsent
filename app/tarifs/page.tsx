@@ -3,6 +3,7 @@ import { FREE_PLAN } from "@/lib/billing/plans";
 import { misconfigured } from "@/lib/billing/readiness";
 import type { Metadata } from "next";
 import { Disclaimer } from "@/components/primitives";
+import { OffresKayzen } from "@/components/kayzen/OffresKayzen";
 
 export const metadata: Metadata = {
   title: "Tarifs",
@@ -112,6 +113,15 @@ export default function PricingPage() {
           </ul>
         </section>
       </div>
+
+      <section className="mt-14" aria-label="Offres KAYZEN facultatives">
+        <p className="max-w-2xl text-[15px] leading-relaxed text-muted">
+          Konsent reste gratuit, sans limite. Le compte KAYZEN propose en plus, à qui le souhaite, un rapport
+          complet multi-outils (SEO, accessibilité, cookies et IA en un PDF) et le pack KAYZEN Pro pour les autres
+          outils pro KAYZEN.
+        </p>
+        <OffresKayzen site="konsent" offres={["rapport_site", "kayzen_pro"]} accroche="Un seul compte KAYZEN pour tous les outils KAYZEN. Sur Konsent, l’analyse reste gratuite et sans limite." />
+      </section>
 
       <section className="mt-14">
         <h2 className="text-xl font-semibold tracking-tight text-ink-2">

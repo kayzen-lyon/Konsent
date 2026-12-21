@@ -7,6 +7,8 @@ import { ErrorPanel, ScanSkeleton, runScanOrPanel } from "@/components/report/Sc
 import { dbConfigured } from "@/lib/db";
 import { parseReadingLevel, type ReadingLevel } from "@/lib/report/levels";
 import "./rapport/rapport.css";
+import { EncartRapportComplet } from "@/components/kayzen/EncartRapportComplet";
+import { MesureEssai } from "@/components/kayzen/MesureEssai";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 150;
@@ -31,6 +33,10 @@ async function ScanReport({ target, level }: { target: string; level: ReadingLev
           level={level}
           shareEnabled={dbConfigured()}
         />
+        <MesureEssai site="konsent" />
+        <div className="mx-auto mt-8 max-w-5xl px-5 print:hidden">
+          <EncartRapportComplet site="konsent" />
+        </div>
       </div>
       {/* Document PDF de CE résultat, visible à l'impression seulement. */}
       <div className="kzd kzd-embed">
