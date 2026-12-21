@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { EDITOR } from "@/lib/disclaimer";
 import { FEATURED_APPS, GROUP_LINKS } from "@/lib/groupe";
+import { LIENS_LEGAUX } from "@/lib/kayzen";
 import { ArrowRight, ArrowUpRight } from "./icons";
 import { Logo } from "@/components/Logo";
 import { BackToTop } from "./chrome/BackToTop";
@@ -218,6 +219,18 @@ export function Footer() {
               ))}
             </ul>
           </div>
+          {/* Liens légaux communs des applications KAYZEN (compte KAYZEN : CGV, rétractation, résiliation). */}
+          <nav aria-label="Contrat des applications KAYZEN">
+            <ul className="flex list-none flex-wrap items-center gap-x-5 p-0 md:justify-end">
+              {LIENS_LEGAUX.map((lien) => (
+                <li key={lien.href}>
+                  <a href={lien.href} className={LEGAL_LINK}>
+                    <span className="link-grow">{lien.libelle}</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
           <p className="mt-3 text-xs leading-relaxed text-white/65">
             Les montants affichés sont des plafonds légaux théoriques, jamais une prévision de sanction. Analyse
             technique automatisée, sans valeur de consultation juridique.

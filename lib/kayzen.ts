@@ -4,15 +4,12 @@
 // les droits et les quotas sont vérifiés par le serveur du site.
 // Fichier identique sur Konforme, Nexus, Konsent, Kortex et Synaptik.
 
-import { useEffect } from 'react'
-
 export const COMPTE_URL = 'https://compte.kayzen-lyon.com'
 
+/** Offres en vente sur les outils. Nexus Pro et Konsent Pro sont retirés de la vente ; rapport_site n'existe que sur Konforme. */
 export type OffreId =
   | 'rapport_site'
   | 'konforme_pro'
-  | 'nexus_pro'
-  | 'konsent_pro'
   | 'kayzen_pro'
 
 export type Offre = {
@@ -25,11 +22,9 @@ export type Offre = {
 
 /** Catalogue de secours, identique à offres.json du PRD (utilisé tant que compte.kayzen-lyon.com ne répond pas). */
 export const OFFRES_SECOURS: Offre[] = [
-  { id: 'rapport_site', nom: 'Rapport complet d’un site', prix: '9,99 €', type: 'unique', acces: 'SEO, accessibilité, cookies et IA en un PDF' },
-  { id: 'nexus_pro', nom: 'Nexus Pro', prix: '14,99 €/mois', type: 'abonnement', acces: '5 sites, suivi hebdomadaire, historique' },
+  { id: 'rapport_site', nom: 'Rapport complet d’accessibilité', prix: '9,99 €', type: 'unique', acces: 'Audit Konforme complet d’un site (RGAA/EAA), tous les problèmes détaillés' },
   { id: 'konforme_pro', nom: 'Konforme Pro', prix: '19 €/mois', type: 'abonnement', acces: '10 sites, 25 pages par audit' },
-  { id: 'konsent_pro', nom: 'Konsent Pro', prix: '4,99 €/mois', type: 'abonnement', acces: 'Surveillance des traceurs, alertes' },
-  { id: 'kayzen_pro', nom: 'KAYZEN Pro', prix: '29 €/mois ou 290 €/an', type: 'abonnement', acces: 'Les outils pro KAYZEN, plus Kortex et Synaptik' },
+  { id: 'kayzen_pro', nom: 'KAYZEN Pro', prix: '29 €/mois ou 290 €/an', type: 'abonnement', acces: 'Analyses illimitées sur Konforme, Nexus, Kortex et Synaptik' },
 ]
 
 export type EtatQuota = {
@@ -78,52 +73,9 @@ export function chargerCompte(): Promise<KayzenGlobal | null> {
   return chargement
 }
 
-/**
- * Essai d'un visiteur SANS compte, décompté par le navigateur lui-même (empreinte du jour calculée par
- * compte.kayzen-lyon.com sur la vraie adresse du visiteur ; relayée par le serveur du site, elle serait
- * commune à tous les visiteurs). Avec un compte, c'est le serveur du site qui décompte (cookie kz_session).
- * Renvoie null quand rien n'est à faire ici (compte connecté, ou service injoignable : l'outil marche comme avant).
- * kayzen-compte.js envoie lui-même à Sillage les événements « essai » et « quota_atteint ».
- */
-export async function essaiSansCompte(site: string, action = 'audit'): Promise<EtatQuota | null> {
-  const k = await chargerCompte()
-  if (!k?.moi || !k.essai) return null
-  try {
-    const moi = (await k.moi()) as { connecte?: boolean } | null
-    if (moi?.connecte) return null
-    const e = (await k.essai(action, { site, bandeau: false })) as { autorise?: boolean; restant?: number; illimite?: boolean } | null
-    if (!e || typeof e.autorise !== 'boolean') return null
-    if (e.illimite) return { niveau: 'pro' }
-    return e.autorise
-      ? { niveau: 'gratuit', restant: typeof e.restant === 'number' ? e.restant : null, connecte: false }
-      : { niveau: 'bloque', restant: 0, connecte: false }
-  } catch {
-    return null
-  }
-}
-
 /** Événement Sillage (essai, quota_atteint, paiement_ouvert…) ; sans effet si Sillage est absent. */
 export function evenement(nom: string, donnees?: Record<string, unknown>) {
   try { window.sillage?.evenement?.(nom, donnees) } catch { /* mesure facultative */ }
-}
-
-const MONTANTS: Record<string, number> = { rapport_site: 9.99, nexus_pro: 14.99, konforme_pro: 19, konsent_pro: 4.99, kayzen_pro: 29 }
-
-/** Achat confirmé (retour de Stripe avec ?achat=offre) : mesuré une seule fois. */
-export function mesurerRetourAchat() {
-  if (typeof window === 'undefined') return
-  const u = new URL(window.location.href)
-  const offre = u.searchParams.get('achat') || u.searchParams.get('kz_achat')
-  const montant = offre ? MONTANTS[offre] : undefined
-  if (!offre || montant === undefined) return
-  try { window.sillage?.achat?.(montant, offre) } catch { /* mesure facultative */ }
-  u.searchParams.delete('achat'); u.searchParams.delete('kz_achat')
-  window.history.replaceState(null, '', u.toString())
-}
-
-/** Mesure le retour de paiement (sillage.achat) au premier affichage. */
-export function useRetourAchat() {
-  useEffect(() => { mesurerRetourAchat() }, [])
 }
 
 const retour = () => window.location.href
@@ -138,8 +90,9 @@ export async function connexion() {
 /** Ouvre le paiement Stripe (mode test tant que Tarek n'a pas validé le compte réel). */
 export async function payer(offre: OffreId, contexte?: Record<string, unknown>) {
   const k = await chargerCompte()
-  const u = new URL(retour()); u.searchParams.set('achat', offre)
-  // kayzen-compte.js mesure lui-même « paiement_ouvert » ; sinon, on le mesure ici.
+  // Rien n'est ajouté à l'adresse de retour : au retour de Stripe (kz_paiement=ok), kayzen-compte.js
+  // mesure lui-même l'achat dans Sillage. Il mesure aussi « paiement_ouvert » ; sinon, on le mesure ici.
+  const u = new URL(retour())
   if (k?.payer) { k.payer(offre, { retour: u.toString(), ...contexte }); return }
   evenement('paiement_ouvert', { offre, ...contexte })
   try {
@@ -165,7 +118,7 @@ export async function chargerOffres(): Promise<Offre[]> {
     const j = await r.json()
     const liste = Array.isArray(j) ? j : Array.isArray(j?.offres) ? j.offres : null
     if (!liste?.length) throw new Error('vide')
-    return liste.map((o: Record<string, unknown>) => {
+    return liste.filter((o: Record<string, unknown>) => o.en_vente !== false).map((o: Record<string, unknown>) => {
       const secours = OFFRES_SECOURS.find((s) => s.id === o.id)
       return {
         id: String(o.id),
@@ -182,10 +135,16 @@ export async function chargerOffres(): Promise<Offre[]> {
 
 export const MENTION_TVA = 'TVA non applicable, art. 293 B du CGI'
 
-/** Liens communs du pied de page commercial (CGV, rétractation, résiliation). */
-export const LIENS_COMPTE = [
-  { libelle: 'Compte KAYZEN', href: `${COMPTE_URL}/espace` },
-  { libelle: 'CGV', href: 'https://www.kayzen-lyon.com/cgv' },
-  { libelle: 'Renoncer au contrat ici', href: `${COMPTE_URL}/espace#retractation` },
-  { libelle: 'Résilier', href: `${COMPTE_URL}/espace#resiliation` },
+/** Liens légaux communs des applications KAYZEN (pied de page de chaque site payant et bloc des offres). */
+export const LIENS_LEGAUX = [
+  { libelle: 'CGV des applications', href: 'https://www.kayzen-lyon.com/cgv-applications' },
+  { libelle: 'Confidentialité', href: 'https://www.kayzen-lyon.com/applications/confidentialite' },
+  { libelle: 'Renoncer au contrat ici', href: 'https://www.kayzen-lyon.com/applications/renoncer' },
+  { libelle: 'Résilier votre contrat', href: 'https://www.kayzen-lyon.com/applications/resilier' },
 ]
+
+/** Liens du bloc des offres : le compte, puis les liens légaux communs. */
+export const LIENS_COMPTE = [{ libelle: 'Compte KAYZEN', href: `${COMPTE_URL}/espace` }, ...LIENS_LEGAUX]
+
+/** Page commune des offres KAYZEN (lien discret là où rien de payant n'est proposé). */
+export const URL_OFFRES_KAYZEN = 'https://www.kayzen-lyon.com/applications/tarifs'
