@@ -10,6 +10,7 @@ export const COMPTE_URL = 'https://compte.kayzen-lyon.com'
 export type OffreId =
   | 'rapport_site'
   | 'konforme_pro'
+  | 'nexus_pro'
   | 'kayzen_pro'
 
 export type Offre = {
@@ -24,7 +25,8 @@ export type Offre = {
 export const OFFRES_SECOURS: Offre[] = [
   { id: 'rapport_site', nom: 'Rapport complet d’accessibilité', prix: '9,99 €', type: 'unique', acces: 'Audit Konforme complet d’un site (RGAA/EAA), tous les problèmes détaillés' },
   { id: 'konforme_pro', nom: 'Konforme Pro', prix: '19 €/mois', type: 'abonnement', acces: '10 sites, 25 pages par audit' },
-  { id: 'kayzen_pro', nom: 'KAYZEN Pro', prix: '29 €/mois ou 290 €/an', type: 'abonnement', acces: 'Analyses illimitées sur Konforme, Nexus, Kortex et Synaptik' },
+  { id: 'nexus_pro', nom: 'Nexus Pro', prix: '59 €/mois ou 590 €/an', type: 'abonnement', acces: 'Analyses illimitées sur Nexus (audit SEO, GEO et AEO), sans limite de volume' },
+  { id: 'kayzen_pro', nom: 'KAYZEN Pro', prix: '99 €/mois ou 990 €/an', type: 'abonnement', acces: 'Nexus Pro, Konforme Pro, Square Pro, LinkUp Pro, Kortex et Synaptik, avec des analyses illimitées' },
 ]
 
 export type EtatQuota = {
