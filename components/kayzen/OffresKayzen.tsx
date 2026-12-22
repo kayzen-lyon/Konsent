@@ -3,7 +3,9 @@
 // Bloc « Offres KAYZEN » commun aux pages Tarifs (lot B, PRD « Monétisation unifiée »).
 // Alimenté par https://compte.kayzen-lyon.com/offres.json, catalogue de secours sinon.
 import { useEffect, useState } from 'react'
-import { chargerOffres, LIENS_COMPTE, mentionTva, OFFRES_SECOURS, payer, type Offre, type OffreId } from '@/lib/kayzen'
+import { chargerOffres, LIENS_COMPTE, mentionTva, OFFRES_SECOURS, payer, periodesDe, prixPeriode, type Offre, type OffreId, type Periode } from '@/lib/kayzen'
+
+const ACTION: Record<Periode, string> = { mois: 'S’abonner au mois', an: 'S’abonner à l’année', unique: 'Acheter' }
 
 const ACCROCHE = 'Un seul compte KAYZEN pour tous les outils : 1 analyse sans compte, 3 par mois avec un compte gratuit, illimité avec une offre.'
 
@@ -29,13 +31,18 @@ export function OffresKayzen({ site, offres, titre = 'Offres KAYZEN', accroche =
             <p className="mt-1 text-2xl font-extrabold">{o.prix}</p>
             <p className="mt-1 text-xs uppercase tracking-wide text-slate-500">{o.type === 'unique' ? 'Paiement unique' : 'Abonnement, résiliable à tout moment'}</p>
             <p className="mt-3 flex-1 text-sm text-slate-700">{o.acces}</p>
-            <button
-              type="button"
-              onClick={() => payer(o.id as OffreId, { site })}
-              className="mt-4 inline-flex items-center justify-center rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
-            >
-              {o.type === 'unique' ? `Acheter — ${o.prix}` : `S’abonner — ${o.prix}`}
-            </button>
+            <div className="mt-4 flex flex-col gap-2">
+              {periodesDe(o).map((p, i) => (
+                <button
+                  key={p}
+                  type="button"
+                  onClick={() => payer(o.id as OffreId, { site, periode: p })}
+                  className={`inline-flex items-center justify-center rounded-xl px-4 py-2.5 text-sm font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 ${i === 0 ? 'bg-slate-900 text-white' : 'border border-slate-300 bg-white text-slate-900'}`}
+                >
+                  {`${ACTION[p]} — ${prixPeriode(o, p)}`}
+                </button>
+              ))}
+            </div>
           </li>
         ))}
       </ul>
