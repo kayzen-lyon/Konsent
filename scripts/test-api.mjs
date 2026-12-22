@@ -30,7 +30,7 @@ import {
 } from "../lib/api/keys.ts";
 import { authenticate, journal, quotaHeaders, withApiAuth } from "../lib/api/auth.ts";
 import { anonymousAllowed, isFirstPartyRequest, keyRequired } from "../lib/api/access.ts";
-import { inMemoryApiKeyStore } from "../lib/api/store.ts";
+import { KEY_TABLES_DDL, inMemoryApiKeyStore } from "../lib/api/store.ts";
 import { createKey, listKeys, normalizeLabel, normalizeScopes } from "../lib/api/self-service.ts";
 import { API_MONTHLY_QUOTA, MAX_ACTIVE_API_KEYS, apiQuotaFor } from "../lib/billing/plans.ts";
 
@@ -416,6 +416,20 @@ check(
     API_MONTHLY_QUOTA.pro < API_MONTHLY_QUOTA.agence,
 );
 check("/api/compte/cles reste hors de la surface publique", INTERNAL_ROUTES.includes("/api/compte/cles"));
+
+/* ══════════════ 6. tables créées par l'application elle-même ══════════════ */
+
+console.log("\nCréation paresseuse des tables des clés");
+const SCHEMA_SQL = readFileSync(new URL("../db/schema.sql", import.meta.url), "utf8").replace(/\s+/g, " ");
+check("quatre instructions (deux tables, leurs index)", KEY_TABLES_DDL.length >= 4);
+check(
+  "uniquement des create table / index if not exists",
+  KEY_TABLES_DDL.every((q) => /^create (table|index) if not exists /.test(q) && !/\b(alter|drop|truncate)\b|delete from/i.test(q)),
+);
+check(
+  "copie exacte de db/schema.sql",
+  KEY_TABLES_DDL.every((q) => SCHEMA_SQL.includes(q.replace(/\s+/g, " "))),
+);
 
 /* ────────────────────────────────────────────────────────────────────────── */
 

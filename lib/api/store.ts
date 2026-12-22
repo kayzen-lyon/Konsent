@@ -66,6 +66,34 @@ export interface ApiKeyStoreUnavailable {
 }
 
 
+/**
+ * Tables des clés, créées par l'application elle-même au premier accès, une fois par instance, avec
+ * sa propre connexion. Copie exacte des « create table / index if not exists » de `db/schema.sql`
+ * (contrôlé par `scripts/test-api.mjs`) : jamais d'alter ni de drop. Le déclencheur d'immuabilité
+ * de `api_calls` reste du ressort du schéma complet. Un échec n'est pas mémorisé : nouvel essai au
+ * prochain appel, et l'erreur d'origine remonte comme avant.
+ */
+export const KEY_TABLES_DDL: readonly string[] = [
+  "create table if not exists api_keys (\n  id            uuid primary key default gen_random_uuid(),\n  org_id        uuid not null references accounts (id) on delete cascade,\n  label         text not null,\n  hint          text not null,\n  fingerprint   text not null unique,\n  scopes        text[] not null default '{}',\n  monthly_quota integer not null default 1000 check (monthly_quota >= 0),\n  created_at    timestamptz not null default now(),\n  last_used_at  timestamptz,\n  revoked_at    timestamptz\n)",
+  "create index if not exists api_keys_org_idx on api_keys (org_id)",
+  "create index if not exists api_keys_active_idx on api_keys (revoked_at) where revoked_at is null",
+  "create table if not exists api_calls (\n  id       bigserial primary key,\n  key_id   uuid references api_keys (id) on delete set null,\n  org_id   uuid references accounts (id) on delete set null,\n  path     text not null,\n  method   text not null,\n  status   integer not null,\n  refusal  text,\n  at       timestamptz not null default now()\n)",
+  "create index if not exists api_calls_key_at_idx on api_calls (key_id, at desc)",
+  "create index if not exists api_calls_at_idx on api_calls (at)",
+];
+
+let ensured: Promise<void> | null = null;
+
+export function ensureKeyTables(sql: Sql): Promise<void> {
+  ensured ??= (async () => {
+    for (const statement of KEY_TABLES_DDL) await sql.query(statement);
+  })().catch((error: unknown) => {
+    ensured = null;
+    console.error("Tables des clés d'API non créées.", error);
+  });
+  return ensured;
+}
+
 function toRecord(row: Record<string, unknown>): ApiKeyRecord {
   return {
     id: String(row["id"]),
@@ -87,6 +115,7 @@ class PostgresApiKeyStore implements ApiKeyStore {
   constructor(private readonly sql: Sql) {}
 
   async findByFingerprint(fingerprint: string): Promise<ApiKeyRecord | null> {
+    await ensureKeyTables(this.sql);
     const rows = await this.sql`select * from api_keys where fingerprint = ${fingerprint} limit 1`;
     return rows[0] ? toRecord(rows[0]) : null;
   }
@@ -99,6 +128,7 @@ class PostgresApiKeyStore implements ApiKeyStore {
     scopes: readonly Scope[];
     monthlyQuota: number;
   }): Promise<ApiKeyRecord> {
+    await ensureKeyTables(this.sql);
     const rows = await this.sql`
       insert into api_keys (org_id, label, hint, fingerprint, scopes, monthly_quota)
       values (${input.orgId}, ${input.label}, ${input.hint}, ${input.fingerprint},
@@ -108,10 +138,12 @@ class PostgresApiKeyStore implements ApiKeyStore {
   }
 
   async revoke(id: string): Promise<void> {
+    await ensureKeyTables(this.sql);
     await this.sql`update api_keys set revoked_at = now() where id = ${id}`;
   }
 
   async usage(record: ApiKeyRecord): Promise<UsageWindow> {
+    await ensureKeyTables(this.sql);
     const rows = await this.sql`
       select count(*)::int as used from api_calls
       where key_id = ${record.id} and at >= now() - interval '30 days'`;
@@ -124,6 +156,7 @@ class PostgresApiKeyStore implements ApiKeyStore {
   }
 
   async record(call: CallRecord): Promise<void> {
+    await ensureKeyTables(this.sql);
     await this.sql`
       insert into api_calls (key_id, org_id, path, method, status, refusal, at)
       values (${call.keyId}, ${call.orgId}, ${call.path}, ${call.method}, ${call.status},
@@ -131,16 +164,19 @@ class PostgresApiKeyStore implements ApiKeyStore {
   }
 
   async touch(id: string, at: string): Promise<void> {
+    await ensureKeyTables(this.sql);
     await this.sql`update api_keys set last_used_at = ${at} where id = ${id}`;
   }
 
   async listForOrg(orgId: string): Promise<readonly ApiKeyRecord[]> {
+    await ensureKeyTables(this.sql);
     const rows = await this.sql`
       select * from api_keys where org_id = ${orgId} order by created_at desc limit 100`;
     return rows.map(toRecord);
   }
 
   async revokeOwned(id: string, orgId: string): Promise<boolean> {
+    await ensureKeyTables(this.sql);
     // L'identifiant est un uuid : une valeur mal formée ferait échouer la
     // requête au lieu de ne rien trouver.
     if (!/^[0-9a-f-]{36}$/i.test(id)) return false;
