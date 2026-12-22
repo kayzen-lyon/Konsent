@@ -10,6 +10,7 @@ const config = [
   {
     ignores: [
       ".next/**",
+      ".open-next/**",
       "node_modules/**",
       "mcp/**",
       "worker/**",

@@ -1,4 +1,5 @@
 import { DISCLAIMER_SHORT } from "../disclaimer";
+import { anonymousAllowed } from "./access";
 import {
   REFUSAL_MESSAGES,
   extractKey,
@@ -15,11 +16,12 @@ import { getApiKeyStore, type ApiKeyStore, type UsageWindow } from "./store";
 /**
  * Authentification d'un appel d'API.
  *
- * Le comportement tient en une phrase : **une clé présentée est vérifiée, une
- * clé absente ne ferme rien.** Les routes publiques le restent — le verdict
- * sans compte ni e-mail est la promesse produit n°1 — mais quiconque présente
- * une clé la voit contrôlée, rattachée à son organisation, décomptée de son
- * quota et journalisée.
+ * Le comportement tient en deux phrases. **Une clé présentée est toujours
+ * vérifiée** : contrôlée, rattachée à son organisation, décomptée de son quota
+ * et journalisée. **Une clé absente ne ferme que les routes qui consomment des
+ * ressources** (`open: false` au registre), et seulement pour les appels qui
+ * ne viennent pas du site lui-même — voir `access.ts`. Le verdict sans compte
+ * ni e-mail reste la promesse produit n°1 : il passe par la page /scan.
  *
  * Une clé fausse, révoquée, hors portée ou hors quota est REFUSÉE, même sur
  * une route ouverte. Laisser passer un appel dont la clé vient d'être
@@ -152,7 +154,8 @@ export function withApiAuth<T extends unknown[]>(
 ): (request: Request, ...rest: T) => Promise<Response> {
   return async (request, ...rest) => {
     const store = getApiKeyStore();
-    const auth = await authenticate(request, scope, store);
+    let auth = await authenticate(request, scope, store);
+    if (auth.kind === "anonymous" && !anonymousAllowed(request)) auth = refuse("NO_KEY");
 
     if (auth.kind === "refused") {
       await journal(request, auth, auth.status, store);

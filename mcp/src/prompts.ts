@@ -60,7 +60,10 @@ const RESOURCE_PATHS: Record<string, string> = {
 export async function readResource(uri: string): Promise<string> {
   const path = RESOURCE_PATHS[uri];
   if (!path) throw new Error(`Ressource inconnue : ${uri}`);
-  const res = await fetch(`${BASE_URL}${path}`, { headers: { Accept: "application/json" } });
+  const key = process.env["KONSENT_API_KEY"]?.trim();
+  const res = await fetch(`${BASE_URL}${path}`, {
+    headers: { Accept: "application/json", ...(key ? { Authorization: `Bearer ${key}` } : {}) },
+  });
   return res.text();
 }
 

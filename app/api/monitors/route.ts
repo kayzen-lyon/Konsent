@@ -287,8 +287,9 @@ async function handlePOST(request: Request) {
 /**
  * Contrôle, quota et journal.
  *
- * La route reste ouverte sans clé — le verdict sans compte est la promesse
- * produit n°1. Une clé présentée est vérifiée, rattachée à son organisation,
- * décomptée de son quota et journalisée.
+ * Route qui consomme des ressources : clé exigée depuis le 22/12/2026, sauf
+ * depuis les pages du site (voir `lib/api/access.ts`). Le verdict sans compte
+ * reste offert par la page /scan. Une clé présentée est vérifiée, rattachée à
+ * son organisation, décomptée de son quota et journalisée.
  */
 export const POST = withApiAuth("monitors:write", handlePOST);

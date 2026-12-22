@@ -56,7 +56,11 @@ export interface ApiRoute {
    * concurrent principal.
    */
   scope: Scope | null;
-  /** Ouverte sans clé. Toutes le sont aujourd'hui — voir `API_ACCESS_NOTE`. */
+  /**
+   * Ouverte sans clé. `false` : la route consomme des ressources (analyse,
+   * réseau, navigateur distant) et exige une clé, sauf depuis les pages du
+   * site lui-même — voir `access.ts` et `API_ACCESS_NOTE`.
+   */
   open: boolean;
   params?: readonly ApiParam[];
   /** Corps attendu, décrit sommairement. */
@@ -122,6 +126,7 @@ export const INTERNAL_ROUTES: readonly string[] = [
   "/api/billing/checkout",
   "/api/billing/webhook",
   "/api/cron/monitor",
+  "/api/cron/bulletin",
   "/api/ingest",
 ];
 
@@ -133,7 +138,7 @@ export const API_ROUTES: readonly ApiRoute[] = [
     description:
       "Exécute le protocole en trois phases lorsque le worker navigateur est déployé, le moteur statique sinon. Le champ `scan.mode` dit lequel a tourné, et `degraded` pourquoi le cas échéant.",
     scope: "scan:read",
-    open: true,
+    open: false,
     params: [URL_PARAM],
   },
   {
@@ -162,7 +167,7 @@ export const API_ROUTES: readonly ApiRoute[] = [
     description:
       "Une requête GET (redirections suivies, adresses publiques uniquement), corps non lu. Note A–F par en-tête (HSTS, CSP, X-Content-Type-Options, frame-ancestors/X-Frame-Options, Referrer-Policy, Permissions-Policy, COOP, CORP, Set-Cookie) avec valeur recommandée. Noms et attributs des cookies seulement, jamais leurs valeurs. Rien n'est conservé.",
     scope: "scan:read",
-    open: true,
+    open: false,
     params: [URL_PARAM],
   },
   {
@@ -249,7 +254,7 @@ export const API_ROUTES: readonly ApiRoute[] = [
     description:
       "Devis calculé depuis les constats, sans saisie commerciale : il ne peut pas diverger du rapport.",
     scope: "scan:read",
-    open: true,
+    open: false,
     params: [
       URL_PARAM,
       {
@@ -276,7 +281,7 @@ export const API_ROUTES: readonly ApiRoute[] = [
     description:
       "Gabarits déterministes alimentés par le scan. Aucun modèle de langage n'intervient. Tout champ inconnu est signalé en clair plutôt que rempli. Sans `slug`, renvoie le catalogue en distinguant les gabarits écrits de ceux seulement prévus.",
     scope: "documents:read",
-    open: true,
+    open: false,
     params: [
       { ...URL_PARAM, required: false, description: `${URL_PARAM.description} Requis avec « slug ».` },
       {
@@ -295,7 +300,7 @@ export const API_ROUTES: readonly ApiRoute[] = [
     description:
       "ZIP signé Ed25519 : constats, observation brute, empreintes SHA-256. Vérifiable hors ligne, sans nous faire confiance.",
     scope: "evidence:read",
-    open: true,
+    open: false,
     params: [URL_PARAM],
   },
   {
@@ -305,7 +310,7 @@ export const API_ROUTES: readonly ApiRoute[] = [
     description:
       "Différentiel entre un jeton de référence et une analyse courante. Refuse de conclure si les deux n'ont pas été produits par le même moteur.",
     scope: "scan:read",
-    open: true,
+    open: false,
     params: [
       URL_PARAM,
       {
@@ -334,7 +339,7 @@ export const API_ROUTES: readonly ApiRoute[] = [
     description:
       "L'inscription suppose une preuve de propriété du domaine (TXT DNS ou fichier `.well-known`). Sans elle, aucune donnée n'est conservée.",
     scope: "monitors:write",
-    open: true,
+    open: false,
     requestExample: '{ "hostname": "exemple.fr", "email": "dpo@exemple.fr", "frequency": "weekly" }',
   },
 ];
@@ -342,14 +347,18 @@ export const API_ROUTES: readonly ApiRoute[] = [
 /**
  * Ce que l'API garantit aujourd'hui, dit sans arrondi.
  *
- * Le champ `open` vaut `true` partout : présenter une clé attribue et compte
- * l'appel, ne pas en présenter ne ferme rien. Décider de fermer une route est
- * un arbitrage commercial, pas une correction technique — et le taire ferait
- * croire à un contrôle d'accès qui n'existe pas.
+ * Depuis le 22/12/2026, les routes qui lancent une analyse exigent une clé
+ * (`open: false`). Les lectures (référentiel, destinataires, juridictions,
+ * veille, décodeur TCF) et le badge restent ouvertes. Le taire ferait croire
+ * à une API ouverte qui ne l'est plus ; l'exagérer ferait croire à un
+ * contrôle d'accès que des en-têtes falsifiables ne fournissent pas.
  */
 export const API_ACCESS_NOTE =
-  "Toutes les routes listées sont ouvertes sans clé. Une clé présentée est vérifiée, " +
-  "rattachée à son organisation, décomptée de son quota et journalisée ; son absence ne " +
-  "restreint rien à ce jour.";
+  "Les routes qui lancent une analyse (scan, en-têtes, devis, documents générés, archive de preuve, " +
+  "différentiel, inscription à la surveillance) exigent une clé d'API en en-tête Authorization ; " +
+  "les pages du site konsent.kayzen-lyon.com et l'extension WordPress officielle restent servies sans clé. " +
+  "Les lectures (référentiel, destinataires, juridictions, veille, décodeur TCF) et le badge sont " +
+  "ouvertes sans clé. Une clé présentée est toujours vérifiée, rattachée à son organisation, décomptée " +
+  "de son quota et journalisée.";
 
 export const API_VERSION = "1";

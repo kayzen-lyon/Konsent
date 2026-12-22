@@ -28,7 +28,8 @@ import {
   isActive,
   matches,
 } from "../lib/api/keys.ts";
-import { authenticate, journal, quotaHeaders } from "../lib/api/auth.ts";
+import { authenticate, journal, quotaHeaders, withApiAuth } from "../lib/api/auth.ts";
+import { anonymousAllowed, isFirstPartyRequest, keyRequired } from "../lib/api/access.ts";
 import { inMemoryApiKeyStore } from "../lib/api/store.ts";
 
 let failures = 0;
@@ -144,18 +145,31 @@ check(
   doc.components.securitySchemes.apiKey.type === "http" &&
     doc.components.securitySchemes.apiKey.scheme === "bearer",
 );
+const anonymousOk = (op) => op.security.some((s) => Object.keys(s).length === 0);
 check(
-  "chaque opération admet l'appel anonyme",
-  Object.values(doc.paths).every((methods) =>
-    Object.values(methods).every((op) => op.security.some((s) => Object.keys(s).length === 0)),
-  ),
-  "fermer une route serait un arbitrage commercial, pas un effet de bord",
+  "une route ouverte admet l'appel anonyme, une route fermée l'exige",
+  API_ROUTES.every((r) => anonymousOk(doc.paths[r.path][r.method.toLowerCase()]) === r.open),
+  "le document OpenAPI doit dire exactement ce que fait withApiAuth",
 );
 check(
-  "l'ouverture actuelle est dite dans chaque description",
+  "les routes fermées documentent leur 401",
+  API_ROUTES.filter((r) => !r.open).every((r) => doc.paths[r.path][r.method.toLowerCase()].responses["401"]),
+);
+check(
+  "les conditions d'accès sont dites dans chaque description",
   Object.values(doc.paths).every((methods) =>
-    Object.values(methods).every((op) => op.description.includes("ouvertes sans clé")),
+    Object.values(methods).every((op) => op.description.includes("exigent une clé d'API")),
   ),
+);
+check(
+  "les routes qui lancent une analyse sont fermées (décision du 22/12/2026)",
+  ["/api/scan", "/api/outils/en-tetes", "/api/remediation", "/api/documents", "/api/evidence", "/api/diff", "/api/monitors"]
+    .every((p) => API_ROUTES.find((r) => r.path === p)?.open === false),
+);
+check(
+  "les lectures et le badge restent ouverts",
+  ["/api/badge", "/api/rulepack", "/api/vendors", "/api/juridictions", "/api/regwatch", "/api/tcf"]
+    .every((p) => API_ROUTES.find((r) => r.path === p)?.open === true),
 );
 check("l'avertissement figure dans les composants", Boolean(doc.components.schemas.Disclaimer));
 check(
@@ -284,6 +298,65 @@ check("une empreinte concordante est reconnue", matches(record, generated.secret
 check("une autre clé n'est pas reconnue", !matches(record, generateKey().secret));
 check("une portée absente est refusée", !hasScope(record, "evidence:read"));
 check("une route sans portée exigée accepte toute clé active", hasScope(record, null));
+
+/* ──────────────────── routes fermées : qui passe sans clé ──────────────── */
+
+console.log("\nAccès sans clé aux routes qui lancent une analyse");
+
+const SITE = "https://konsent.kayzen-lyon.com";
+const call = (path, headers = {}, method = "GET") =>
+  new Request(`${SITE}${path}`, { method, headers });
+
+check("/api/scan exige une clé", keyRequired("/api/scan", "GET"));
+check("/api/rulepack n'en exige pas", !keyRequired("/api/rulepack", "GET"));
+check("route inconnue du registre : non fermée par ce contrôle", !keyRequired("/api/inconnue", "GET"));
+check("script anonyme sur /api/scan : refusé", !anonymousAllowed(call("/api/scan?url=exemple.fr")));
+check(
+  "page du site (Sec-Fetch-Site: same-origin) : admise",
+  anonymousAllowed(call("/api/scan?url=exemple.fr", { "sec-fetch-site": "same-origin" })),
+);
+check(
+  "autre sous-domaine (same-site) : refusé",
+  !anonymousAllowed(call("/api/scan?url=exemple.fr", { "sec-fetch-site": "same-site", origin: SITE })),
+);
+check(
+  "site tiers (cross-site) : refusé",
+  !anonymousAllowed(call("/api/evidence?url=exemple.fr", { "sec-fetch-site": "cross-site" })),
+);
+check(
+  "navigateur ancien, Origin du site : admis",
+  isFirstPartyRequest(call("/api/monitors", { origin: SITE }, "POST")),
+);
+check(
+  "Origin étrangère : refusée",
+  !isFirstPartyRequest(call("/api/monitors", { origin: "https://evil.example" }, "POST")),
+);
+check(
+  "Referer du site sans Origin : admis",
+  isFirstPartyRequest(call("/api/outils/en-tetes?url=x.fr", { referer: `${SITE}/outils/en-tetes` })),
+);
+check(
+  "extension WordPress officielle sur /api/scan : admise",
+  anonymousAllowed(call("/api/scan?url=exemple.fr", { "user-agent": "Konsent-WordPress/1.0.0" })),
+);
+check(
+  "agent WordPress sur une autre route fermée : refusé",
+  !anonymousAllowed(call("/api/evidence?url=exemple.fr", { "user-agent": "Konsent-WordPress/1.0.0" })),
+);
+check("route ouverte : toujours admise", anonymousAllowed(call("/api/vendors")));
+
+let reached = false;
+const gated = withApiAuth("scan:read", async () => {
+  reached = true;
+  return Response.json({ ok: true });
+});
+const refusedCall = await gated(call("/api/scan?url=exemple.fr"));
+check(
+  "withApiAuth : 401 NO_KEY sans clé, gestionnaire jamais atteint",
+  refusedCall.status === 401 && (await refusedCall.json()).code === "NO_KEY" && !reached,
+);
+const sitePage = await gated(call("/api/scan?url=exemple.fr", { "sec-fetch-site": "same-origin" }));
+check("withApiAuth : page du site servie", sitePage.status === 200 && reached);
 
 /* ────────────────────────────────────────────────────────────────────────── */
 

@@ -21,6 +21,14 @@
 
 const BASE_URL = process.env["KONSENT_API_URL"] ?? "https://konsent.kayzen-lyon.com";
 
+/**
+ * Clé d'API, lue dans l'environnement du serveur MCP et jamais ailleurs.
+ * Les outils qui lancent une analyse l'exigent depuis le 22/12/2026 ; les
+ * lectures (référentiel, destinataires, juridictions) s'en passent.
+ */
+const API_KEY = process.env["KONSENT_API_KEY"]?.trim() ?? "";
+const AUTH: Record<string, string> = API_KEY ? { Authorization: `Bearer ${API_KEY}` } : {};
+
 export interface ToolDefinition {
   name: string;
   description: string;
@@ -35,7 +43,7 @@ async function api(path: string, init?: RequestInit): Promise<Record<string, unk
   try {
     res = await fetch(`${BASE_URL}${path}`, {
       ...init,
-      headers: { Accept: "application/json", ...(init?.headers ?? {}) },
+      headers: { Accept: "application/json", ...AUTH, ...(init?.headers ?? {}) },
     });
   } catch (error) {
     throw new Error(

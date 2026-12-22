@@ -273,3 +273,79 @@ export function reportEmail(input: {
     ].join("\n"),
   };
 }
+
+/**
+ * Alerte immédiate : un traceur agit encore après un refus explicite.
+ *
+ * C'est le constat le plus grave que produise la surveillance (KZC-REFUS-001,
+ * critique) et le seul qui n'attend pas le bulletin du lundi. Le ton reste
+ * celui d'un constat : ce que l'analyse a vu, quand, et où le vérifier.
+ */
+export function refusalAlertEmail(input: {
+  hostname: string;
+  items: readonly string[];
+  otherRegressions: number;
+  observedAt: string;
+  reportUrl: string;
+}): EmailMessage {
+  return {
+    to: "",
+    subject: `${input.hostname} — un traceur reste actif après le refus`,
+    text: [
+      `Bonjour,`,
+      ``,
+      `L'analyse automatique de ${input.hostname} du ${input.observedAt} a cliqué sur le`,
+      `bouton de refus du bandeau de consentement, puis observé ce qui suit :`,
+      ``,
+      ...input.items.map((item) => `  - ${item}`),
+      ``,
+      `Ces éléments n'apparaissaient pas après le refus lors de l'analyse précédente.`,
+      ...(input.otherRegressions > 0
+        ? [``, `La même analyse relève ${input.otherRegressions} autre(s) écart(s) nouveau(x).`]
+        : []),
+      ``,
+      `Rapport complet, avec les captures de chaque phase : ${input.reportUrl}`,
+      ``,
+      `Ce message est produit par une analyse technique automatisée, dans un`,
+      `navigateur et à un instant donné. Il constate un écart, il ne qualifie pas une`,
+      `infraction : seule la CNIL ou un juge peut le faire.`,
+      ``,
+      `Pour ne plus recevoir ces alertes, retirez le domaine de la surveillance`,
+      `depuis votre espace, ou répondez à ce message.`,
+      ``,
+      `Konsent — KAYZEN (Tarek BELHADJ EI)`,
+    ].join("\n"),
+  };
+}
+
+/** Bulletin du lundi : le corps vient de `lib/monitoring/bulletin.ts`. */
+export function weeklyBulletinEmail(input: {
+  hostname: string;
+  weekLabel: string;
+  lines: readonly string[];
+  quiet: boolean;
+  reportUrl: string;
+}): EmailMessage {
+  return {
+    to: "",
+    subject: `${input.hostname} — bulletin de la semaine du ${input.weekLabel}${input.quiet ? " (rien de nouveau)" : ""}`,
+    text: [
+      `Bonjour,`,
+      ``,
+      `Voici ce que la surveillance Konsent a observé sur ${input.hostname} cette semaine.`,
+      ``,
+      ...input.lines,
+      ``,
+      `Historique et rapport : ${input.reportUrl}`,
+      ``,
+      `Ce bulletin résume des analyses techniques automatisées. Il constate des écarts,`,
+      `il ne qualifie pas une infraction : seule la CNIL ou un juge peut le faire.`,
+      ``,
+      `Vous le recevez parce que vous surveillez ce domaine et avez confirmé cette`,
+      `adresse. Pour ne plus le recevoir, retirez le domaine de la surveillance depuis`,
+      `votre espace, ou répondez à ce message.`,
+      ``,
+      `Konsent — KAYZEN (Tarek BELHADJ EI)`,
+    ].join("\n"),
+  };
+}

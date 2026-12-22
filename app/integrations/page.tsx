@@ -14,9 +14,10 @@ export const metadata: Metadata = {
 
 const SITE = EDITOR.productSite;
 
-const CURL = `curl -s "${SITE}/api/scan?url=exemple.fr"
+const CURL = `# Lectures ouvertes, sans clé :
+curl -s "${SITE}/api/rulepack"
 
-# Avec une clé d'API (quota et journal rattachés à votre organisation) :
+# Analyses : clé d'API exigée (quota et journal rattachés à votre organisation) :
 curl -s "${SITE}/api/scan?url=exemple.fr" \\
   -H "Authorization: Bearer $KONSENT_API_KEY"`;
 
@@ -26,7 +27,8 @@ const MCP_CONFIG = `{
       "command": "node",
       "args": ["/chemin/absolu/vers/konsent/mcp/dist/index.js"],
       "env": {
-        "KONSENT_API_URL": "${SITE}"
+        "KONSENT_API_URL": "${SITE}",
+        "KONSENT_API_KEY": "kzc_…"
       }
     }
   }
@@ -53,7 +55,7 @@ const INTEGRATIONS: readonly Integration[] = [
     title: "Une API publique, décrite en OpenAPI",
     body: "Analyse d'une adresse, badge, en-têtes de sécurité, référentiel de règles, base des destinataires, veille, comparaison à une référence, brouillons documentaires. La description OpenAPI est générée depuis le registre des routes : elle ne peut pas décrire une route disparue.",
     points: [
-      "Sans clé, les routes publiques restent ouvertes, dans la limite d'un débit par adresse IP.",
+      "Sans clé : référentiel, destinataires, juridictions, veille, décodeur TCF et badge. Les routes qui lancent une analyse exigent une clé ; l'analyse sans compte reste offerte sur la page /scan.",
       "Avec une clé, transmise uniquement dans l'en-tête Authorization: Bearer, jamais dans l'URL : quota, portée et journal propres à votre organisation.",
       "Chaque réponse porte l'avertissement : un constat automatisé n'est pas une consultation juridique.",
     ],

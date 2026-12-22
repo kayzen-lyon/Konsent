@@ -68,7 +68,7 @@ export async function GET() {
     link("/api/vendors", "Base des destinataires (JSON)"),
     link("/api/regwatch", "Veille réglementaire (JSON)"),
     link("/api/juridictions", "Couche multi-juridiction (JSON)"),
-    link("/api/scan", "Analyse d'une adresse", "GET avec le paramètre url ; limitée en débit"),
+    link("/api/scan", "Analyse d'une adresse", "GET avec le paramètre url ; clé d'API exigée (Authorization: Bearer) ; sans clé, utiliser la page /scan"),
     "",
     "## Flux",
     "",

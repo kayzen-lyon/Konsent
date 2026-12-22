@@ -1,21 +1,36 @@
-import { timingSafeEqual } from "node:crypto";
 import { DISCLAIMER_SHORT } from "@/lib/disclaimer";
-import { alertEmail, sendEmail } from "@/lib/email";
+import { alertEmail, refusalAlertEmail, sendEmail } from "@/lib/email";
+import { cronAuthorised } from "@/lib/cron/auth";
+import { newRefusalBreaches } from "@/lib/monitoring/refusal";
 import { runVerdictScan } from "@/lib/engine/orchestrate";
 import { ScanError } from "@/lib/engine/scan";
 import { createBaseline } from "@/lib/monitoring/baseline";
-import { alertSummary, diffAgainstBaseline } from "@/lib/monitoring/diff";
+import { alertSummary, diffAgainstBaseline, type DiffResult } from "@/lib/monitoring/diff";
 import { getStorage, nextRun, type MonitoredDomain, type Storage } from "@/lib/storage";
 import { deliverWebhook, type WebhookAlert } from "@/lib/webhooks";
 import { dbConfigured } from "@/lib/db";
+import { siteOrigin } from "@/lib/security/origin";
 import { purgeUnconfirmedSubscribers, sendMonthlyDigest } from "@/lib/newsletter";
 import { purgeExpiredSharedReports } from "@/lib/report/shared";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 300;
 
-/** Nombre de domaines traités par exécution, pour tenir le budget de temps. */
-const BATCH_SIZE = 10;
+/**
+ * Nombre de domaines traités par exécution.
+ *
+ * Le cron Cloudflare passe toutes les heures (`wrangler.jsonc`) : de petits
+ * lots fréquents plutôt qu'un gros lot quotidien. Une analyse est surtout de
+ * l'attente réseau (non décomptée du temps CPU), mais l'évaluation du HTML et
+ * l'initialisation de Next en consomment ; cinq domaines par passage restent
+ * très en deçà des 30 s de CPU d'une invocation Workers Paid, et 120 analyses
+ * par jour couvrent la capacité annoncée. `KONSENT_CRON_BATCH` l'ajuste
+ * (1 à 25) sans redéploiement de code.
+ */
+function batchSize(): number {
+  const raw = Number.parseInt(process.env["KONSENT_CRON_BATCH"] ?? "", 10);
+  return Number.isFinite(raw) && raw >= 1 && raw <= 25 ? raw : 5;
+}
 
 /**
  * Au-delà, on n'entame plus de nouveau domaine : une analyse peut attendre
@@ -24,20 +39,6 @@ const BATCH_SIZE = 10;
  * en plein travail par la limite de 300 s.
  */
 const STOP_STARTING_AFTER_MS = 140_000;
-
-function authorised(request: Request): boolean {
-  const expected = process.env["CRON_SECRET"];
-  if (!expected) return false;
-
-  const header = request.headers.get("authorization") ?? "";
-  const provided = header.startsWith("Bearer ") ? header.slice(7) : "";
-  const a = Buffer.from(provided);
-  const b = Buffer.from(expected);
-  // Longueurs en octets, pas en caractères : timingSafeEqual lève sinon.
-  if (a.length !== b.length) return false;
-
-  return timingSafeEqual(a, b);
-}
 
 /**
  * Envoi au webhook du domaine, s'il y en a un. `null` : aucun webhook.
@@ -67,7 +68,7 @@ async function notifyWebhook(
 /**
  * Surveillance planifiée.
  *
- *   GET /api/cron/monitor   (appelé par Vercel Cron)
+ *   GET /api/cron/monitor   (cron Cloudflare, toutes les heures — `cloudflare/worker.ts`)
  *
  * Pour chaque domaine échu : nouvelle analyse, comparaison à la dernière
  * référence connue, enregistrement de l'historique, et alerte en cas de
@@ -75,7 +76,7 @@ async function notifyWebhook(
  * de conservation annoncée mais non appliquée serait un manquement.
  */
 export async function GET(request: Request) {
-  if (!authorised(request)) {
+  if (!cronAuthorised(request)) {
     return Response.json({ error: "Non autorisé." }, { status: 401 });
   }
   const startedAt = Date.now();
@@ -97,8 +98,9 @@ export async function GET(request: Request) {
     );
   }
 
-  const origin = new URL(request.url).origin;
-  const due = await storage.dueDomains(BATCH_SIZE);
+  // Origine canonique, jamais l'en-tête Host : ces liens partent par e-mail.
+  const origin = siteOrigin();
+  const due = await storage.dueDomains(batchSize());
   const results: unknown[] = [];
 
   let deferred = 0;
@@ -113,7 +115,9 @@ export async function GET(request: Request) {
       // veille bascule d'un moteur à l'autre, plutôt que d'envoyer une alerte
       // nominative pour des régressions qui n'ont pas eu lieu.
       const { result: scan } = await runVerdictScan(domain.hostname);
-      const baseline = createBaseline(scan);
+      // Référence détaillée (cookies de traceurs, ce qui survit au refus) :
+      // elle reste en base et nourrit le bulletin du lundi.
+      const baseline = createBaseline(scan, { detailed: true });
       // Référence prise dans le MÊME moteur : sinon un passage dégradé
       // (statique) devient la référence, les deux comparaisons qui l'entourent
       // sont non concluantes, et une régression apparue entre-temps est
@@ -138,55 +142,74 @@ export async function GET(request: Request) {
       let regressions = 0;
       let delivered = false;
       let webhookDelivered: boolean | null = null;
+      let diff: DiffResult | null = null;
       if (previous) {
-        const diff = diffAgainstBaseline(previous.baseline, scan);
+        diff = diffAgainstBaseline(previous.baseline, scan);
         regressions = diff.regressions;
+      }
 
-        if (diff.regressions > 0) {
-          const summary = alertSummary(diff) ?? "Régressions détectées.";
+      // Alerte immédiate : un traceur agit encore après un refus explicite,
+      // et ce n'était pas le cas à l'analyse précédente du même moteur. Elle
+      // part dès le premier passage : un site qui ignore le refus doit le
+      // savoir tout de suite, pas au bulletin du lundi.
+      const refusalBreaches = newRefusalBreaches(previous?.baseline ?? null, baseline);
 
-          await storage.recordAlert({
-            domainId: domain.id,
-            kind: "regression",
-            regressionCount: diff.regressions,
-            summary,
-            changes: diff.changes.filter((c) => c.regression),
-          });
+      if (refusalBreaches.length > 0 || regressions > 0) {
+        const observedAt = new Date().toLocaleDateString("fr-FR", { timeZone: "Europe/Paris" });
+        const summary =
+          refusalBreaches.length > 0
+            ? `Refus non respecté sur ${domain.hostname} : ${refusalBreaches.length} élément(s) actif(s) après le clic sur le refus (${refusalBreaches.slice(0, 3).join(" ; ")}${refusalBreaches.length > 3 ? " ; …" : ""}).`
+            : ((diff && alertSummary(diff)) ?? "Régressions détectées.");
 
-          // L'alerte était jusqu'ici enregistrée en base et jamais envoyée :
-          // le client payait pour être prévenu et ne l'était pas. L'envoi est
-          // tenté ici, et son ÉCHEC est journalisé plutôt que tu — une alerte
-          // réputée partie mais jamais envoyée donne une fausse assurance,
-          // ce qui est pire que pas d'alerte.
-          const reportUrl = `${origin}/surveillance?domaine=${encodeURIComponent(domain.hostname)}`;
-          const observedAt = new Date().toLocaleDateString("fr-FR", { timeZone: "Europe/Paris" });
+        await storage.recordAlert({
+          domainId: domain.id,
+          kind: "regression",
+          regressionCount: Math.max(regressions, refusalBreaches.length),
+          summary,
+          changes: diff ? diff.changes.filter((c) => c.regression) : [],
+        });
 
-          // Double opt-in : une adresse non confirmée ne reçoit RIEN. Sans
-          // cette garde, inscrire l'adresse d'un tiers suffirait à lui faire
-          // recevoir des alertes qu'il n'a jamais demandées.
-          if (domain.alertEmailConfirmedAt) {
-            const message = alertEmail({ hostname: domain.hostname, summary, observedAt, reportUrl });
-            const delivery = await sendEmail({ ...message, to: domain.alertEmail });
-            if (!delivery.sent) {
-              console.error(
-                `Alerte non délivrée pour ${domain.hostname} : ${delivery.reason ?? "motif inconnu"}.`,
-              );
-            }
-            delivered = delivery.sent;
-          } else {
-            console.error(`Alerte non envoyée pour ${domain.hostname} : adresse d'alerte non confirmée.`);
+        // L'alerte était jusqu'ici enregistrée en base et jamais envoyée :
+        // le client payait pour être prévenu et ne l'était pas. L'envoi est
+        // tenté ici, et son ÉCHEC est journalisé plutôt que tu — une alerte
+        // réputée partie mais jamais envoyée donne une fausse assurance,
+        // ce qui est pire que pas d'alerte.
+        const reportUrl = `${origin}/surveillance?domaine=${encodeURIComponent(domain.hostname)}`;
+
+        // Double opt-in : une adresse non confirmée ne reçoit RIEN. Sans
+        // cette garde, inscrire l'adresse d'un tiers suffirait à lui faire
+        // recevoir des alertes qu'il n'a jamais demandées.
+        if (domain.alertEmailConfirmedAt) {
+          const message =
+            refusalBreaches.length > 0
+              ? refusalAlertEmail({
+                  hostname: domain.hostname,
+                  items: refusalBreaches,
+                  otherRegressions: Math.max(0, regressions - 1),
+                  observedAt,
+                  reportUrl,
+                })
+              : alertEmail({ hostname: domain.hostname, summary, observedAt, reportUrl });
+          const delivery = await sendEmail({ ...message, to: domain.alertEmail });
+          if (!delivery.sent) {
+            console.error(
+              `Alerte non délivrée pour ${domain.hostname} : ${delivery.reason ?? "motif inconnu"}.`,
+            );
           }
-
-          // Webhook : tenté indépendamment du courriel, jamais bloquant. Son
-          // échec est journalisé et noté sur le webhook, pas propagé.
-          webhookDelivered = await notifyWebhook(storage, domain, {
-            hostname: domain.hostname,
-            summary,
-            regressions: diff.regressions,
-            observedAt,
-            reportUrl,
-          });
+          delivered = delivery.sent;
+        } else {
+          console.error(`Alerte non envoyée pour ${domain.hostname} : adresse d'alerte non confirmée.`);
         }
+
+        // Webhook : tenté indépendamment du courriel, jamais bloquant. Son
+        // échec est journalisé et noté sur le webhook, pas propagé.
+        webhookDelivered = await notifyWebhook(storage, domain, {
+          hostname: domain.hostname,
+          summary,
+          regressions: Math.max(regressions, refusalBreaches.length),
+          observedAt,
+          reportUrl,
+        });
       }
 
       await storage.scheduleNext(domain.id, nextRun(domain.frequency));
@@ -197,6 +220,7 @@ export async function GET(request: Request) {
         score: scan.score,
         grade: scan.grade,
         regressions,
+        refusalBreaches: refusalBreaches.length,
         alertDelivered: delivered,
         webhookDelivered,
         firstRun: previous === null,

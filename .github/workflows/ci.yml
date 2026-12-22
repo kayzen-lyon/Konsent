@@ -80,6 +80,12 @@ jobs:
       - name: Captures d'écran et archive de preuve
         run: npm run test:screenshots
 
+      # La surveillance a cessé de tourner une fois sans rien casser à
+      # l'écran : déclaration Wrangler, table des crons et routes vérifiées
+      # ensemble, avec l'alerte de refus et le bulletin du lundi.
+      - name: Tâches planifiées et bulletin
+        run: npm run test:cron
+
       - name: Build
         run: npm run build
 

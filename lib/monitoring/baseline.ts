@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import type { EngineMode, ScanResult } from "../engine/types";
+import { refusalVerdict, type RefusalStatus } from "./refusal";
 
 /**
  * Référence de comparaison (« baseline »).
@@ -50,7 +51,19 @@ export interface Baseline {
   j: string[];
   /** Types de pages légales atteignables. */
   p: string[];
+  /**
+   * Cookies rattachés à un traceur connu, « nom sur domaine ». Absent des
+   * références émises avant le bulletin hebdomadaire (22/12/2026).
+   */
+  c?: string[];
+  /** Le refus est-il respecté ? Absent des références antérieures. */
+  rf?: RefusalStatus;
+  /** Ce qui reste actif après le refus, quand il ne l'est pas. */
+  rx?: string[];
 }
+
+/** Plafond des cookies conservés dans une référence. */
+const MAX_TRACKER_COOKIES = 100;
 
 const SECRET = "konsent-baseline-v1";
 
@@ -58,9 +71,15 @@ function fingerprint(payload: string): string {
   return createHash("sha256").update(SECRET).update(payload).digest("base64url").slice(0, 16);
 }
 
-export function createBaseline(scan: ScanResult): Baseline {
+/**
+ * `detailed` ajoute la liste des cookies de traceurs et de ce qui survit au
+ * refus. Réservé à la surveillance, qui conserve la référence en base : le
+ * jeton remis au visiteur voyage dans une URL et doit rester court.
+ */
+export function createBaseline(scan: ScanResult, options: { detailed?: boolean } = {}): Baseline {
   const findings: Record<string, number> = {};
   for (const f of scan.findings) findings[f.ruleId] = f.occurrences;
+  const refusal = refusalVerdict(scan);
 
   return {
     v: 1,
@@ -74,7 +93,24 @@ export function createBaseline(scan: ScanResult): Baseline {
     d: scan.vendors.map((v) => v.slug).sort(),
     j: [...new Set(scan.vendors.map((v) => v.effectiveJurisdiction))].sort(),
     p: scan.observation.legalPages.filter((p) => p.reachable).map((p) => p.kind).sort(),
+    rf: refusal.status,
+    ...(options.detailed
+      ? {
+          c: trackerCookies(scan),
+          ...(refusal.items.length > 0 ? { rx: [...refusal.items] } : {}),
+        }
+      : {}),
   };
+}
+
+/** Cookies de traceurs observés, toutes phases confondues, dédoublonnés et triés. */
+function trackerCookies(scan: ScanResult): string[] {
+  const keys = new Set<string>();
+  for (const cookie of scan.observation.cookies) {
+    if (!cookie.tracker) continue;
+    keys.add(`${cookie.name} sur ${cookie.domain} (${cookie.tracker.name})`);
+  }
+  return [...keys].sort().slice(0, MAX_TRACKER_COOKIES);
 }
 
 /** Sérialise en jeton transportable : base64url du JSON + empreinte. */

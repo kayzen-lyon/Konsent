@@ -57,8 +57,8 @@ en silence :
 | Fonction | Variables | Sans elles |
 |---|---|---|
 | Protocole en trois phases | `KONSENT_WORKER_URL`, `KONSENT_WORKER_SECRET` | 48 règles décidées au lieu de 75 au plus, et le rapport le dit |
-| Surveillance planifiée, comptes, sous-comptes agence | `DATABASE_URL` (Neon, posée par l'intégration Vercel), `CRON_SECRET` | Analyse sans trace, comptes et portefeuille persistant désactivés |
-| Alertes et liens de connexion | `RESEND_API_KEY`, `KONSENT_MAIL_FROM` | Aucun message ne part |
+| Surveillance planifiée, comptes, sous-comptes agence | `DATABASE_URL` (Neon) ; `CRON_SECRET` seulement pour un déclenchement manuel | Analyse sans trace, comptes et portefeuille persistant désactivés |
+| Alertes, bulletin du lundi, liens de connexion | `RESEND_API_KEY`, `KONSENT_MAIL_FROM` | Aucun message ne part |
 | Souscription en ligne | `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `STRIPE_PRICE_*` | Paiement fermé |
 
 Voir [`.env.example`](.env.example). Aucune clé n'entre dans le dépôt.
@@ -232,6 +232,32 @@ porte donc son moteur, et le différentiel refuse alors de conclure — aucune
 régression comptée, **aucune alerte envoyée**, et la raison affichée. Une
 alerte nominative fondée sur un changement de notre outillage serait une
 fausse alerte, ce que le garde-fou n°3 interdit.
+
+### Tâches planifiées sur Cloudflare Workers
+
+Le Worker `konsent` a pour point d'entrée [`cloudflare/worker.ts`](cloudflare/worker.ts) :
+le gestionnaire `fetch` d'OpenNext, plus un gestionnaire `scheduled`. Les crons
+de `wrangler.jsonc` (`triggers.crons`) y sont servis par une requête **interne**
+à la route Next correspondante, authentifiée par un jeton tiré au hasard à
+chaque déclenchement — aucun secret partagé, rien ne sort de l'isolat.
+
+| Cron (UTC) | Route | Rôle |
+|---|---|---|
+| `23 * * * *` | `/api/cron/monitor` | Surveillance par lots de 5 domaines échus (`KONSENT_CRON_BATCH`, 1 à 25) ; alerte de régression ; **alerte immédiate** si un traceur reste actif après le refus |
+| `41 6 * * 1` | `/api/cron/bulletin` | **Bulletin du lundi** par domaine : nouveaux traceurs, destinataires apparus, refus respecté ou non |
+
+Les deux listes (`wrangler.jsonc`, `lib/cron/schedule.ts`) sont confrontées par
+`npm run test:cron`. Localement : `npx opennextjs-cloudflare build`, puis
+`npx wrangler dev --test-scheduled` et `curl "http://127.0.0.1:8787/__scheduled?cron=23+*+*+*+*"`.
+
+### Accès à l'API
+
+Depuis le 22/12/2026, les routes qui lancent une analyse (`/api/scan`,
+`/api/outils/en-tetes`, `/api/remediation`, `/api/documents`, `/api/evidence`,
+`/api/diff`, `/api/monitors`) exigent une clé `Authorization: Bearer kzc_…`,
+sauf depuis les pages du site et pour l'extension WordPress officielle (voir
+[`lib/api/access.ts`](lib/api/access.ts)). Lectures et badge restent ouverts ;
+l'analyse sans compte passe par la page `/scan`.
 
 ## Démarrage
 

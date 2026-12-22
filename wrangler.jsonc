@@ -2,14 +2,23 @@
   // Configuration du Worker de konsent.kayzen-lyon.com, reconstituée le 2026-12-15 à l'identique de la
   // production (version active 7acbce06, liaisons, date de compatibilité et drapeaux relevés avec
   // `wrangler versions view` et l'API). Les secrets (base Neon, signatures, cron) restent côté Cloudflare :
-  // `versions upload` les conserve, ils ne sont jamais déclarés ici. Aucune tâche planifiée déclarée
-  // (la liste des planifications est vide en production). Le domaine konsent.kayzen-lyon.com est rattaché
-  // au Worker côté Cloudflare.
+  // ils ne sont jamais déclarés ici, et `keep_vars` empêche qu'un déploiement efface une variable posée
+  // dans le tableau de bord.
+  //
+  // 2026-12-22 : la surveillance planifiée ne tournait plus depuis le départ de Vercel (seul vercel.json
+  // déclarait le cron). Le point d'entrée est désormais `cloudflare/worker.ts` : le Worker d'OpenNext,
+  // plus un gestionnaire `scheduled` qui sert chaque déclenchement par la route Next correspondante.
+  // Les expressions ci-dessous doivent rester identiques à `lib/cron/schedule.ts` (test-cron le vérifie).
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "konsent",
-  "main": ".open-next/worker.js",
+  "main": "cloudflare/worker.ts",
   "compatibility_date": "2026-11-01",
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "keep_vars": true,
   "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
-  "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "konsent" }]
+  "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "konsent" }],
+  "triggers": {
+    // Surveillance horaire par petits lots ; bulletin le lundi matin (heures UTC).
+    "crons": ["23 * * * *", "41 6 * * 1"]
+  }
 }

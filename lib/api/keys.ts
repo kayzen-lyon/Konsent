@@ -121,7 +121,10 @@ export type RefusalReason =
   | "QUOTA_EXCEEDED";
 
 export const REFUSAL_MESSAGES: Record<RefusalReason, string> = {
-  NO_KEY: "Aucune clé présentée. Utilisez l'en-tête « Authorization: Bearer kzc_… ».",
+  NO_KEY:
+    "Cette route lance une analyse et exige une clé d'API : en-tête « Authorization: Bearer kzc_… ». " +
+    "Clé sur demande : https://konsent.kayzen-lyon.com/contact. L'analyse sans clé reste offerte sur " +
+    "https://konsent.kayzen-lyon.com/scan.",
   UNKNOWN_KEY: "Clé inconnue ou invalide.",
   REVOKED: "Cette clé a été révoquée.",
   MISSING_SCOPE: "Cette clé ne porte pas la portée requise pour ce point d'entrée.",

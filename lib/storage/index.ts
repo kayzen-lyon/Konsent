@@ -97,6 +97,11 @@ export interface Storage {
   findDomain(hostname: string, alertEmail: string): Promise<MonitoredDomain | null>;
   markVerified(id: string, method: "dns_txt" | "well_known"): Promise<void>;
   dueDomains(limit: number): Promise<readonly MonitoredDomain[]>;
+  /**
+   * Destinataires du bulletin du lundi : domaines actifs, propriété vérifiée,
+   * adresse d'alerte CONFIRMÉE (double opt-in). Pagination par identifiant.
+   */
+  bulletinDomains(afterId: string | null, limit: number): Promise<readonly MonitoredDomain[]>;
   recordScan(entry: Omit<ScanHistoryEntry, "id">): Promise<ScanHistoryEntry>;
   latestScan(domainId: string, engineMode?: ScanHistoryEntry["engineMode"]): Promise<ScanHistoryEntry | null>;
   history(domainId: string, limit: number): Promise<readonly ScanHistoryEntry[]>;
@@ -253,6 +258,20 @@ class PostgresStorage implements Storage {
       select * from monitored_domains
       where active and verified_at is not null and next_run_at <= now()
       order by next_run_at asc limit ${limit}`;
+    return rows.map(toDomain);
+  }
+
+  async bulletinDomains(afterId: string | null, limit: number): Promise<readonly MonitoredDomain[]> {
+    const rows = afterId
+      ? await this.sql`
+          select * from monitored_domains
+          where active and verified_at is not null and alert_email_confirmed_at is not null
+            and id > ${afterId}::uuid
+          order by id asc limit ${limit}`
+      : await this.sql`
+          select * from monitored_domains
+          where active and verified_at is not null and alert_email_confirmed_at is not null
+          order by id asc limit ${limit}`;
     return rows.map(toDomain);
   }
 

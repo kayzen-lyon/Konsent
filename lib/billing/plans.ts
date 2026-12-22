@@ -119,10 +119,9 @@ export const PLANS: readonly Plan[] = [
         label: "Accès API",
         delivered: false,
         gap:
-          "Les clés, portées, quotas, journal d'appels et description OpenAPI existent désormais. " +
-          "Ce qui manque n'est plus technique : les onze routes restent OUVERTES sans clé, si bien " +
-          "qu'une clé n'apporte aujourd'hui qu'attribution et quota. Vendre cet accès suppose de " +
-          "trancher ce qui reste gratuit — arbitrage commercial, à faire avant d'ouvrir l'offre.",
+          "Clés, portées, quotas, journal et OpenAPI existent, et depuis le 22/12/2026 les routes " +
+          "d'analyse exigent une clé. Manque la délivrance : aucune page ne permet à un client de " +
+          "créer, voir ou révoquer sa clé ; elles s'attribuent à la main, en base.",
       },
       {
         label: "250 pages par analyse",
@@ -217,7 +216,23 @@ export const FREE_PLAN: Plan = {
       requiresEnv: ["DATABASE_URL"],
     },
     { label: "Marque blanche par URL et devis à votre grille", delivered: true },
-    { label: "API publique, sans clé", delivered: true },
+    {
+      label: "Bulletin du lundi par domaine : nouveaux traceurs, destinataires, refus respecté ou non",
+      delivered: true,
+      requiresEnv: ["DATABASE_URL", "RESEND_API_KEY", "KONSENT_MAIL_FROM"],
+    },
+    {
+      label: "Alerte immédiate si un traceur reste actif après le refus",
+      delivered: true,
+      requiresEnv: [
+        "DATABASE_URL",
+        "RESEND_API_KEY",
+        "KONSENT_MAIL_FROM",
+        "KONSENT_WORKER_URL",
+        "KONSENT_WORKER_SECRET",
+      ],
+    },
+    { label: "API ouverte pour les lectures (référentiel, traceurs, veille, badge)", delivered: true },
     {
       label: "Analyse de plusieurs pages par site",
       delivered: false,
@@ -231,7 +246,9 @@ export const FREE_PLAN: Plan = {
     {
       label: "Clés d'API avec quotas dédiés",
       delivered: false,
-      gap: "Les clés existent, mais les routes restent ouvertes sans clé : la clé n'apporte pas encore d'avantage.",
+      gap:
+        "Les routes d'analyse exigent une clé depuis le 22/12/2026, mais aucune page ne permet encore " +
+        "d'en obtenir une : elles s'attribuent à la main.",
     },
   ],
   highlighted: true,

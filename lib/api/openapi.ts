@@ -37,11 +37,18 @@ function operationFor(route: ApiRoute): Record<string, unknown> {
     "400": { description: "Paramètre manquant ou invalide." },
     "429": {
       description:
-        "Quota de la clé présentée atteint, ou, sans clé, limite par adresse IP atteinte sur les routes qui lancent une analyse (20 appels par tranche de 10 minutes). L'en-tête `Retry-After` donne le délai.",
+        "Quota de la clé présentée atteint, ou limite par adresse IP atteinte sur les routes qui lancent une analyse (20 appels par tranche de 10 minutes). L'en-tête `Retry-After` donne le délai.",
     },
     "502": { description: "Le site analysé n'a pas répondu, ou a refusé l'analyse." },
     "504": { description: "L'analyse a dépassé le temps imparti." },
   };
+
+  if (!route.open) {
+    responses["401"] = {
+      description:
+        "Aucune clé, ou clé inconnue ou révoquée. Cette route lance une analyse : elle exige une clé d'API, sauf depuis les pages du site.",
+    };
+  }
 
   // L'archive de preuve n'est pas du JSON : le dire évite à un intégrateur de
   // découvrir un ZIP en tentant de le désérialiser.
@@ -59,11 +66,10 @@ function operationFor(route: ApiRoute): Record<string, unknown> {
     tags: [route.path.split("/")[2] ?? "api"],
     ...(route.scope
       ? {
-          // Portée INDICATIVE tant que la route est ouverte. On la déclare
-          // quand même : un intégrateur qui prépare sa clé doit savoir ce
-          // qu'elle devra porter, et une portée annoncée après coup casse
-          // les intégrations existantes.
-          security: [{ apiKey: [route.scope] }, {}],
+          // Route fermée : la clé est exigée. Route ouverte : la portée
+          // reste déclarée, pour qu'un intégrateur qui présente une clé
+          // sache ce qu'elle doit porter.
+          security: route.open ? [{ apiKey: [route.scope] }, {}] : [{ apiKey: [route.scope] }],
         }
       : { security: [{}] }),
     ...(route.params

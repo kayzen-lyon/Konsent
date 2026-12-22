@@ -24,7 +24,8 @@ tout autre hôte compatible) :
       "command": "node",
       "args": ["/chemin/absolu/vers/konsent/mcp/dist/index.js"],
       "env": {
-        "KONSENT_API_URL": "https://konsent.kayzen-lyon.com"
+        "KONSENT_API_URL": "https://konsent.kayzen-lyon.com",
+        "KONSENT_API_KEY": "kzc_…"
       }
     }
   }
@@ -33,6 +34,12 @@ tout autre hôte compatible) :
 
 `KONSENT_API_URL` permet de pointer vers une instance auto-hébergée. Par
 défaut, le serveur interroge l'instance publique.
+
+`KONSENT_API_KEY` : depuis le 22/12/2026, les routes qui lancent une analyse
+(scan, devis, documents générés, archive de preuve, différentiel, surveillance)
+exigent une clé d'API, envoyée en en-tête `Authorization: Bearer`. Sans elle,
+seuls les outils de lecture (référentiel, destinataires, juridictions, TCF)
+répondent. Clé sur demande : https://konsent.kayzen-lyon.com/contact.
 
 ## Outils exposés
 
