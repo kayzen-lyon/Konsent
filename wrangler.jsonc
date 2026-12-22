@@ -22,7 +22,9 @@
     { "binding": "COMPTE", "service": "kayzen-compte", "entrypoint": "Droits" }
   ],
   // Alertes, bulletins et liens de connexion (lib/email) : envoi Cloudflare, sans clé.
-  "send_email": [{ "name": "EMAIL", "allowed_sender_addresses": ["konsent@kayzen-lyon.com"] }],
+  // L'espace avant les deux-points est VOULUE : la commande de build (KZ_BUILD) remplace chaque « "name": » du
+  // fichier par le nom du Worker, et la liaison s'appellerait « konsent » (constaté le 22/12/2026).
+  "send_email": [{ "name" : "EMAIL", "allowed_sender_addresses": ["konsent@kayzen-lyon.com"] }],
   "triggers": {
     // Surveillance horaire par petits lots ; bulletin le lundi matin (heures UTC).
     "crons": ["23 * * * *", "41 6 * * 1"]

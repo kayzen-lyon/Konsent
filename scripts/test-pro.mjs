@@ -78,6 +78,8 @@ const squash = (s) => s.replace(/\s+/g, " ").trim();
 check("kayzen_links : même définition dans db/schema.sql", squash(read("db/schema.sql")).includes(squash(LINK_TABLE_DDL)));
 const wrangler = JSON.parse(read("wrangler.jsonc").replace(/^\s*\/\/.*$/gm, ""));
 check("liaison EMAIL limitée à l'expéditeur du code", wrangler.send_email?.[0]?.name === "EMAIL" && wrangler.send_email[0].allowed_sender_addresses.join() === MAIL_FROM);
+const built = JSON.parse(read("wrangler.jsonc").replace(/^\s*\/\/.*$/gm, "").replace(/"name": *"[^"]*"/g, '"name": "konsent"'));
+check("la commande de build ne renomme pas la liaison EMAIL", built.name === "konsent" && built.send_email[0].name === "EMAIL");
 check("liaison COMPTE vers l'entrée Droits", wrangler.services.some((s) => s.binding === "COMPTE" && s.service === "kayzen-compte" && s.entrypoint === "Droits"));
 check("le cron relit les droits", /refreshProLinks\(\)/.test(read("app/api/cron/monitor/route.ts")));
 check("la page tarifs écrit le prix et renvoie aux CGV", KONSENT_PRO.price === "4,99 €" && /KONSENT_PRO\.price/.test(read("app/tarifs/page.tsx")) && /LIENS_COMPTE/.test(read("app/tarifs/page.tsx")));
