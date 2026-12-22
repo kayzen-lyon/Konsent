@@ -3,7 +3,7 @@
 // Bloc « Offres KAYZEN » commun aux pages Tarifs (lot B, PRD « Monétisation unifiée »).
 // Alimenté par https://compte.kayzen-lyon.com/offres.json, catalogue de secours sinon.
 import { useEffect, useState } from 'react'
-import { chargerOffres, LIENS_COMPTE, MENTION_TVA, OFFRES_SECOURS, payer, type Offre, type OffreId } from '@/lib/kayzen'
+import { chargerOffres, LIENS_COMPTE, mentionTva, OFFRES_SECOURS, payer, type Offre, type OffreId } from '@/lib/kayzen'
 
 const ACCROCHE = 'Un seul compte KAYZEN pour tous les outils : 1 analyse sans compte, 3 par mois avec un compte gratuit, illimité avec une offre.'
 
@@ -40,7 +40,7 @@ export function OffresKayzen({ site, offres, titre = 'Offres KAYZEN', accroche =
         ))}
       </ul>
       <p className="mt-6 text-center text-xs text-slate-500">
-        Prix en euros. {MENTION_TVA}. Paiement sécurisé par Stripe (carte, Link, Apple Pay, Google Pay).
+        Prix en euros. {mentionTva()}. Paiement sécurisé par Stripe (carte, Link, Apple Pay, Google Pay).
       </p>
       <nav aria-label="Compte et contrat KAYZEN" className="mt-3 flex flex-wrap justify-center gap-x-4 gap-y-1 text-xs">
         {LIENS_COMPTE.map((l) => (

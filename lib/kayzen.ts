@@ -133,7 +133,12 @@ export async function chargerOffres(): Promise<Offre[]> {
   }
 }
 
-export const MENTION_TVA = 'TVA non applicable, art. 293 B du CGI'
+/** Mention de TVA de la franchise en base : art. 293 B du CGI jusqu'au 31/12/2026, art. L. 233-3 du CIBS à partir du 01/01/2027 (heure de Paris). */
+export function mentionTva(date: Date = new Date()): string {
+  return date.getTime() >= Date.UTC(2026, 11, 31, 23) ? 'TVA non applicable, art. L. 233-3 du CIBS' : 'TVA non applicable, art. 293 B du CGI'
+}
+
+export const MENTION_TVA = mentionTva()
 
 /** Liens légaux communs des applications KAYZEN (pied de page de chaque site payant et bloc des offres). */
 export const LIENS_LEGAUX = [
