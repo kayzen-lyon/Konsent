@@ -31,6 +31,8 @@ import {
 import { authenticate, journal, quotaHeaders, withApiAuth } from "../lib/api/auth.ts";
 import { anonymousAllowed, isFirstPartyRequest, keyRequired } from "../lib/api/access.ts";
 import { inMemoryApiKeyStore } from "../lib/api/store.ts";
+import { createKey, listKeys, normalizeLabel, normalizeScopes } from "../lib/api/self-service.ts";
+import { API_MONTHLY_QUOTA, MAX_ACTIVE_API_KEYS, apiQuotaFor } from "../lib/billing/plans.ts";
 
 let failures = 0;
 const check = (label, condition, detail) => {
@@ -357,6 +359,63 @@ check(
 );
 const sitePage = await gated(call("/api/scan?url=exemple.fr", { "sec-fetch-site": "same-origin" }));
 check("withApiAuth : page du site servie", sitePage.status === 200 && reached);
+
+/* ═════════════════════ 5. clés en libre-service ═════════════════════════ */
+
+console.log("\nClés d'API en libre-service");
+
+const self = inMemoryApiKeyStore();
+const owner = { id: "org-self", plan: "starter" };
+const created = await createKey(self, owner, { label: "  CI   préproduction ", scopes: ["scan:read", "inconnue"] });
+check("création : acceptée", created.ok);
+check("création : secret au format kzc_", created.ok && created.secret.startsWith(KEY_PREFIX));
+check("création : nom normalisé", created.ok && created.key.label === "CI préproduction");
+check("création : portée inconnue écartée", created.ok && created.key.scopes.join() === "scan:read");
+check(
+  "création : quota fixé par l'offre, pas par l'utilisateur",
+  created.ok && created.key.monthlyQuota === apiQuotaFor("starter"),
+);
+const stored = (await self.listForOrg(owner.id))[0];
+check(
+  "le secret n'est jamais stocké, seule son empreinte",
+  created.ok && stored && !JSON.stringify(stored).includes(created.secret) &&
+    stored.fingerprint === fingerprintKey(created.secret),
+);
+check(
+  "la vue de liste ne porte ni secret ni empreinte",
+  created.ok &&
+    !JSON.stringify(await listKeys(self, owner.id)).includes(created.secret) &&
+    !JSON.stringify(await listKeys(self, owner.id)).includes(stored?.fingerprint ?? "§"),
+);
+if (created.ok) {
+  const authOk = await authenticate(
+    new Request("https://konsent.kayzen-lyon.com/api/scan?url=exemple.fr", {
+      headers: { authorization: `Bearer ${created.secret}` },
+    }),
+    "scan:read",
+    self,
+  );
+  check("la clé créée authentifie aussitôt", authOk.kind === "accepted");
+}
+check("nom vide refusé", !(await createKey(self, owner, { label: "   ", scopes: undefined })).ok);
+check("nom trop long refusé", normalizeLabel("x".repeat(61)) === null);
+check("aucune portée valide : refusé", normalizeScopes(["inconnue"]) === null);
+check("portées absentes : toutes", (normalizeScopes(undefined) ?? []).length === SCOPES.length);
+
+check("révocation par un autre compte : refusée", !(await self.revokeOwned(stored?.id ?? "", "org-autre")));
+check("révocation par le titulaire : acceptée", await self.revokeOwned(stored?.id ?? "", owner.id));
+check("double révocation : refusée", !(await self.revokeOwned(stored?.id ?? "", owner.id)));
+
+for (let i = 0; i < MAX_ACTIVE_API_KEYS; i += 1) await createKey(self, owner, { label: `clé ${i}`, scopes: undefined });
+const tooMany = await createKey(self, owner, { label: "une de trop", scopes: undefined });
+check("plafond de clés actives appliqué", !tooMany.ok && tooMany.error === "TOO_MANY");
+check(
+  "quotas croissants avec l'offre",
+  API_MONTHLY_QUOTA.libre < API_MONTHLY_QUOTA.starter &&
+    API_MONTHLY_QUOTA.starter < API_MONTHLY_QUOTA.pro &&
+    API_MONTHLY_QUOTA.pro < API_MONTHLY_QUOTA.agence,
+);
+check("/api/compte/cles reste hors de la surface publique", INTERNAL_ROUTES.includes("/api/compte/cles"));
 
 /* ────────────────────────────────────────────────────────────────────────── */
 

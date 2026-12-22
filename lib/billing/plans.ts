@@ -117,16 +117,19 @@ export const PLANS: readonly Plan[] = [
       },
       {
         label: "Accès API",
-        delivered: false,
-        gap:
-          "Clés, portées, quotas, journal et OpenAPI existent, et depuis le 22/12/2026 les routes " +
-          "d'analyse exigent une clé. Manque la délivrance : aucune page ne permet à un client de " +
-          "créer, voir ou révoquer sa clé ; elles s'attribuent à la main, en base.",
+        // Délivrance en libre-service depuis le 22/12/2026 : /espace#cles-api
+        // (création, nom, portées, quota selon l'offre, révocation, dernière
+        // utilisation), secret affiché une fois et stocké haché.
+        delivered: true,
+        requiresEnv: ["DATABASE_URL"],
       },
       {
         label: "250 pages par analyse",
         delivered: false,
-        gap: "Le crawl multi-pages n'est pas écrit : le moteur analyse la page d'accueil et les pages légales.",
+        gap:
+          "L'exploration multi-pages est livrée (22/12/2026), mais plafonnée à 10 pages internes par " +
+          "analyse : sous-requêtes d'un Worker Cloudflare et engagement d'une requête par seconde (page " +
+          "/bot). 250 pages supposent une exploration asynchrone, en file, qui n'existe pas.",
       },
     ],
     highlighted: true,
@@ -234,9 +237,11 @@ export const FREE_PLAN: Plan = {
     },
     { label: "API ouverte pour les lectures (référentiel, traceurs, veille, badge)", delivered: true },
     {
+      // Livré le 22/12/2026 : liens de l'accueil et sitemap, robots.txt
+      // respecté, jusqu'à 10 pages internes (3 sans compte). Inventaire des
+      // services par page ; le score reste celui de l'accueil.
       label: "Analyse de plusieurs pages par site",
-      delivered: false,
-      gap: "Le crawl multi-pages n'est pas écrit : le moteur analyse la page d'accueil et les pages légales.",
+      delivered: true,
     },
     {
       label: "24 documents générés",
@@ -244,15 +249,59 @@ export const FREE_PLAN: Plan = {
       gap: "15 gabarits existent ; les plus exposés (CGU, CGV, AIPD, annexes CCT) ne sont pas encore livrés.",
     },
     {
+      // Libre-service depuis le 22/12/2026 : /espace#cles-api.
       label: "Clés d'API avec quotas dédiés",
-      delivered: false,
-      gap:
-        "Les routes d'analyse exigent une clé depuis le 22/12/2026, mais aucune page ne permet encore " +
-        "d'en obtenir une : elles s'attribuent à la main.",
+      delivered: true,
+      requiresEnv: ["DATABASE_URL"],
     },
   ],
   highlighted: true,
 };
+
+/* ═══════════════════════ Limites techniques par offre ═════════════════════
+ *
+ * Deux grandeurs que le code applique réellement, et qui varient selon
+ * l'offre : le quota mensuel d'une clé d'API (appels par période glissante de
+ * 30 jours) et le nombre de pages internes explorées en plus de l'accueil et
+ * des pages légales. Les prix ne sont pas ici et ne changent pas.
+ *
+ * Le plafond d'exploration est borné par l'infrastructure, pas par le
+ * commerce : un Worker Cloudflare limite le nombre de sous-requêtes par
+ * invocation, et le robot promet une requête par seconde et par domaine
+ * (page /bot). Dix pages internes tiennent dans ces deux contraintes. */
+
+/** Appels autorisés par clé et par période de 30 jours. */
+export const API_MONTHLY_QUOTA: Record<PlanId, number> = {
+  libre: 100,
+  starter: 1_000,
+  pro: 5_000,
+  agence: 20_000,
+};
+
+/** Clés actives simultanément par compte. */
+export const MAX_ACTIVE_API_KEYS = 10;
+
+/** Pages internes explorées par analyse, en plus de l'accueil et des pages légales. */
+export const CRAWL_PAGES: Record<PlanId, number> = {
+  libre: 3,
+  starter: 5,
+  pro: 10,
+  agence: 10,
+};
+
+/** Plafond absolu d'exploration, toutes offres confondues (sous-requêtes du Worker). */
+export const CRAWL_PAGES_CEILING = 10;
+
+export function apiQuotaFor(id: PlanId): number {
+  return API_MONTHLY_QUOTA[effectivePlan(id)];
+}
+
+export function crawlPagesFor(id: PlanId | null): number {
+  // Sans compte (analyse libre, clé absente) : la grille de l'offre libre,
+  // même quand tout est gratuit — le gratuit porte sur les comptes.
+  const plan = id === null ? "libre" : effectivePlan(id);
+  return Math.min(CRAWL_PAGES[plan], CRAWL_PAGES_CEILING);
+}
 
 export function getPlan(id: string): Plan | undefined {
   if (ALL_FEATURES_FREE && PLANS.some((p) => p.id === id)) return FREE_PLAN;

@@ -24,7 +24,7 @@
     "test:report": "tsx scripts/test-report.mjs",
     "test:screenshots": "tsx scripts/test-screenshots.mjs",
     "test:share": "tsx scripts/test-share.mjs",
-    "check": "npm run check:rulepack && npm run check:csp && npm run check:sovereignty && npm run typecheck && npm run test:html && npm run test:fixtures && npm run test:tcf && npm run test:jurisdictions && npm run test:billing && npm run test:accounts && npm run test:mcp && npm run test:worker && npm run test:report && npm run test:screenshots && npm run test:share && npm run test:api && npm run test:tenancy && npm run test:docs && npm run test:contact && npm run test:legal && npm run test:rate-limit && npm run test:account-rights && npm run test:monitoring-plus && npm run test:newsletter && npm run test:cron && npm run lint && npm run check:contrast",
+    "check": "npm run check:rulepack && npm run check:csp && npm run check:sovereignty && npm run typecheck && npm run test:html && npm run test:fixtures && npm run test:tcf && npm run test:jurisdictions && npm run test:billing && npm run test:accounts && npm run test:mcp && npm run test:worker && npm run test:report && npm run test:screenshots && npm run test:share && npm run test:api && npm run test:crawl && npm run test:tenancy && npm run test:docs && npm run test:contact && npm run test:legal && npm run test:rate-limit && npm run test:account-rights && npm run test:monitoring-plus && npm run test:newsletter && npm run test:cron && npm run lint && npm run check:contrast",
     "test:api": "tsx scripts/test-api.mjs",
     "test:tenancy": "tsx scripts/test-tenancy.mjs",
     "test:docs": "tsx scripts/test-docs.mjs",
@@ -39,7 +39,8 @@
     "test:e2e": "playwright test",
     "test:monitoring-plus": "tsx scripts/test-monitoring-plus.mjs",
     "test:newsletter": "tsx scripts/test-newsletter.mjs",
-    "test:cron": "tsx scripts/test-cron.mjs"
+    "test:cron": "tsx scripts/test-cron.mjs",
+    "test:crawl": "tsx scripts/test-crawl.mjs"
   },
   "dependencies": {
     "@fontsource-variable/outfit": "5.3.0",

@@ -11,6 +11,7 @@ import { ScoreGauge } from "@/components/ScoreGauge";
 import { NotRated } from "@/components/report/NotRated";
 import { PhaseTimeline, Timeline } from "@/components/Timeline";
 import { PhaseScreenshots } from "./PhaseScreenshots";
+import { CrawlSection } from "./CrawlSection";
 import { FocusReportHeading } from "./FocusReportHeading";
 import { ExecutiveSummary } from "@/components/report/ExecutiveSummary";
 import { GoFurther } from "@/components/report/GoFurther";
@@ -452,6 +453,8 @@ export function ReportView({
             <VendorTable vendors={result.vendors} />
           </div>
         </section>
+
+        {result.crawl ? <CrawlSection crawl={result.crawl} /> : null}
 
         {/* ═══════════ EXPOSITION ═══════════ */}
         <section id="perspective" className="mt-20 scroll-mt-28">

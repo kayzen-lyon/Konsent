@@ -1,5 +1,6 @@
 import type { Finding, Phase } from "../rulepack/types";
 import type { TrackerEntity } from "../trackers/types";
+import type { CrawlReport } from "./crawl";
 
 /**
  * Mode de scan effectivement exécuté.
@@ -151,6 +152,11 @@ export interface ScanResult {
    * base (voir `withoutScreenshots`).
    */
   screenshots?: readonly PhaseScreenshot[];
+  /**
+   * Pages internes explorées en plus de l'accueil et des pages légales.
+   * Inventaire seulement : n'entre ni dans le score ni dans les constats.
+   */
+  crawl?: CrawlReport;
 }
 
 export interface PhaseScreenshot {

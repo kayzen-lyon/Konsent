@@ -37,6 +37,7 @@ const SECTIONS: { title: string; links: [string, string][] }[] = [
       ["/outils/procedure-cnil", "Simulateur de procédure CNIL"],
       ["/integrations", "Intégrations : API, MCP, GitHub"],
       ["/integrations/extensions", "Extensions navigateur et WordPress"],
+      ["/developpeurs", "Développeurs : clés d'API et OpenAPI"],
       ["/outils/generateur-mentions-legales", "Générateur de mentions légales"],
       ["/outils/generateur-confidentialite", "Générateur de politique de confidentialité"],
       ["/recherche", "Recherche"],

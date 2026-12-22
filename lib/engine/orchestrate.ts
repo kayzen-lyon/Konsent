@@ -1,3 +1,4 @@
+import { crawlSite, relateToVerdict, type CrawlReport } from "./crawl";
 import { assembleHeadlessScan } from "./scan-headless";
 import { normalizeTarget, runScan } from "./scan";
 import type { ScanResult } from "./types";
@@ -68,15 +69,52 @@ const DEGRADATION_REASONS: Record<WorkerFailure, string> = {
  * pas rattrapées ici — elles remontent en `ScanError` depuis `runScan`, car
  * elles concernent l'utilisateur et non notre infrastructure.
  */
+export interface VerdictOptions {
+  /**
+   * Pages internes à explorer en plus de l'accueil et des pages légales
+   * (`crawlPagesFor(offre)`). 0 ou absent : pas d'exploration — c'est le cas
+   * de la surveillance planifiée, du badge et des comparaisons.
+   */
+  crawlPages?: number;
+}
+
 export async function runVerdictScan(
   rawTarget: string,
   signal?: AbortSignal,
+  options: VerdictOptions = {},
 ): Promise<VerdictScan> {
   // Normalisation d'abord : inutile de réveiller un navigateur pour une
   // adresse qui ne passera pas le contrôle, et l'erreur doit être la même
   // quel que soit le moteur qui aurait tourné.
   const url = normalizeTarget(rawTarget);
+  const limit = Math.max(0, Math.floor(options.crawlPages ?? 0));
+  if (limit === 0) return runVerdictOnly(url, signal);
 
+  // L'exploration tourne EN PARALLÈLE du verdict, qu'elle ne touche pas : le
+  // protocole en trois phases reste exactement le même, et l'exploration ne
+  // rallonge l'attente que si elle dure plus que lui. Elle ne lève jamais.
+  const [verdict, crawl] = await Promise.all([
+    runVerdictOnly(url, signal),
+    crawlSite(url.toString(), limit, signal).catch((): CrawlReport | null => null),
+  ]);
+  if (!crawl) return verdict;
+  return { ...verdict, result: attachCrawl(verdict.result, crawl) };
+}
+
+/** Joint l'exploration au rapport, sans toucher au score ni aux constats. */
+export function attachCrawl(result: ScanResult, crawl: CrawlReport): ScanResult {
+  const related = relateToVerdict(crawl, new Set(result.vendors.map((v) => v.slug)));
+  return {
+    ...result,
+    crawl: related,
+    observation: {
+      ...result.observation,
+      pagesAnalyzed: result.observation.pagesAnalyzed + related.pages.filter((p) => p.reachable).length,
+    },
+  };
+}
+
+async function runVerdictOnly(url: URL, signal?: AbortSignal): Promise<VerdictScan> {
   if (!isWorkerConfigured()) {
     return {
       result: await runScan(url.toString(), signal),

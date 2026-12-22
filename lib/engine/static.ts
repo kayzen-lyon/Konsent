@@ -51,7 +51,7 @@ const MAX_CNAME_LOOKUPS = 12;
  */
 const MIN_SUBSTANTIVE_TEXT = 1_200;
 
-interface FetchOutcome {
+export interface FetchOutcome {
   ok: boolean;
   status: number;
   finalUrl: string;
@@ -85,7 +85,7 @@ async function readCapped(
   return text + decoder.decode();
 }
 
-async function fetchPage(url: string, signal?: AbortSignal): Promise<FetchOutcome> {
+export async function fetchPage(url: string, signal?: AbortSignal): Promise<FetchOutcome> {
   const started = Date.now();
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
@@ -361,6 +361,11 @@ function scoreLegalLink(text: string, url: URL): LegalCandidate | null {
     }
   }
   return best;
+}
+
+/** Type de page légale qu'un lien désigne, ou `null` s'il n'en désigne aucune. */
+export function legalKindOf(text: string, url: URL): LegalPage["kind"] | null {
+  return scoreLegalLink(text, url)?.kind ?? null;
 }
 
 async function inspectLegalPages(

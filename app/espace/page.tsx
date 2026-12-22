@@ -7,6 +7,10 @@ import { InvitationPrompt } from "@/components/InvitationPrompt";
 import { DeleteAccount } from "@/components/account/DeleteAccount";
 import { ScoreHistory } from "@/components/account/ScoreHistory";
 import { SessionLog } from "@/components/account/SessionLog";
+import { ApiKeys, type ApiKeyItem } from "@/components/account/ApiKeys";
+import { listKeys } from "@/lib/api/self-service";
+import { getApiKeyStore } from "@/lib/api/store";
+import { SCOPES, SCOPE_LABELS } from "@/lib/api/registry";
 import { ReportEmailButton } from "@/components/account/ReportEmailButton";
 import { ActionPlan } from "@/components/monitoring/ActionPlan";
 import { WebhookSettings } from "@/components/monitoring/WebhookSettings";
@@ -17,7 +21,7 @@ import { emailConfigured } from "@/lib/email";
 import { buildActionPlan } from "@/lib/monitoring/action-plan";
 import { SEVERITY_LABELS } from "@/lib/rulepack";
 import { getStorage, type ActionItem, type AlertWebhookView } from "@/lib/storage";
-import { PLANS, getPlan } from "@/lib/billing/plans";
+import { MAX_ACTIVE_API_KEYS, PLANS, apiQuotaFor, getPlan } from "@/lib/billing/plans";
 import { misconfigured, readiness } from "@/lib/billing/readiness";
 
 export const metadata: Metadata = {
@@ -127,6 +131,12 @@ export default async function AccountPage({
       })),
     };
   });
+
+  // Clés d'API : sans base, la section le dit plutôt que de disparaître.
+  const keyStore = getApiKeyStore();
+  const apiKeys: readonly ApiKeyItem[] = keyStore.available
+    ? await listKeys(keyStore, account.id).catch(() => [])
+    : [];
 
   const deletionError = DELETION_ERRORS[param("suppression") ?? ""] ?? null;
 
@@ -260,9 +270,34 @@ export default async function AccountPage({
         )}
       </section>
 
-      <section className="mt-12">
+      <section className="mt-12 scroll-mt-28" id="cles-api">
         <SectionTitle
           eyebrow="04"
+          title="Clés d'API"
+          description="Pour appeler l'analyse depuis votre intégration continue, un script ou un agent. Chaque clé a un nom, des portées, un quota mensuel fixé par votre offre et sa dernière utilisation. La clé s'affiche une seule fois : nous n'en conservons que l'empreinte."
+        />
+        {keyStore.available ? (
+          <ApiKeys
+            initial={apiKeys}
+            scopes={SCOPES.map((s) => ({ id: s, label: SCOPE_LABELS[s] }))}
+            quota={apiQuotaFor(account.plan)}
+            maxActive={MAX_ACTIVE_API_KEYS}
+          />
+        ) : (
+          <p className="text-[15px] text-muted">{keyStore.reason}</p>
+        )}
+        <p className="mt-4 text-[14px] text-muted">
+          Mode d&apos;emploi, portées et exemples :{" "}
+          <Link href="/developpeurs" className="font-medium text-flame underline underline-offset-4">
+            documentation développeurs
+          </Link>
+          .
+        </p>
+      </section>
+
+      <section className="mt-12">
+        <SectionTitle
+          eyebrow="05"
           title="Ce que votre offre couvre aujourd'hui"
           description="Distinguer ce qui fonctionne de ce qui est annoncé n'a d'intérêt que si c'est écrit ici aussi, pas seulement sur la page tarifs."
         />
@@ -303,7 +338,7 @@ export default async function AccountPage({
 
       <section className="mt-14" id="journal">
         <SectionTitle
-          eyebrow="05"
+          eyebrow="06"
           title="Journal d'accès"
           description="Les sessions ouvertes sur ce compte. Nous n'enregistrons ni adresse IP ni navigateur : seulement la date d'ouverture et d'expiration de chaque session."
         />
@@ -312,7 +347,7 @@ export default async function AccountPage({
 
       <section className="mt-14">
         <SectionTitle
-          eyebrow="06"
+          eyebrow="07"
           title="Vos données"
           description="Ce que nous détenons, et comment le reprendre."
         />

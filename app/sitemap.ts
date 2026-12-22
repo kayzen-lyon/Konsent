@@ -58,6 +58,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/integrations",
     "/integrations/github",
     "/integrations/extensions",
+    "/developpeurs",
     "/secteurs/e-commerce",
     "/secteurs/sante",
     "/secteurs/collectivites-territoriales",

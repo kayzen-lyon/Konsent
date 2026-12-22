@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
-import { withApiAuth } from "@/lib/api/auth";
+import { authOf, withApiAuth } from "@/lib/api/auth";
+import { getAccounts } from "@/lib/accounts";
+import { crawlPagesFor, type PlanId } from "@/lib/billing/plans";
 import { DISCLAIMER_SHORT } from "@/lib/disclaimer";
 import { runVerdictScan } from "@/lib/engine/orchestrate";
 import { ScanError, scanErrorStatus } from "@/lib/engine/scan";
@@ -41,7 +43,20 @@ async function handleGET(request: Request) {
   }
 
   try {
-    const { result, degraded } = await runVerdictScan(target);
+    // Pages internes explorées : selon l'offre du compte de la clé, la grille
+    // libre sans clé (pages du site, extension WordPress).
+    const auth = authOf(request);
+    let plan: PlanId | null = null;
+    if (auth?.kind === "accepted") {
+      const accounts = getAccounts();
+      const owner = accounts.available
+        ? await accounts.accountById(auth.key.orgId).catch(() => null)
+        : null;
+      plan = owner?.plan ?? "libre";
+    }
+    const { result, degraded } = await runVerdictScan(target, undefined, {
+      crawlPages: crawlPagesFor(plan),
+    });
 
     return NextResponse.json(
       {
@@ -96,6 +111,7 @@ async function handleGET(request: Request) {
         },
         cmp: result.observation.cmp,
         legalPages: result.observation.legalPages,
+        crawl: result.crawl ?? null,
       },
       {
         status: 200,

@@ -129,6 +129,7 @@ export function buildOpenApiDocument(origin: string): Record<string, unknown> {
       license: { name: "Conditions d'utilisation", url: `${origin}/mentions-legales` },
     },
     servers: [{ url: origin, description: "Production" }],
+    externalDocs: { description: "Documentation développeurs", url: `${origin}/developpeurs` },
     security: [{}],
     components: {
       securitySchemes: {
@@ -137,7 +138,8 @@ export function buildOpenApiDocument(origin: string): Record<string, unknown> {
           scheme: "bearer",
           bearerFormat: "kzc_…",
           description:
-            "Clé d'API en en-tête `Authorization`. Jamais en paramètre d'URL : une clé en " +
+            `Clé d'API en en-tête \`Authorization\`, créée en libre-service sur ${origin}/espace#cles-api ` +
+            "(nom, portées, quota mensuel selon l'offre, révocation). Jamais en paramètre d'URL : une clé en " +
             "chaîne de requête se retrouve dans les journaux, l'historique du navigateur et " +
             "l'en-tête Referer transmis aux tiers.",
         },

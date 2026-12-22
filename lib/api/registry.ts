@@ -98,6 +98,9 @@ export const INTERNAL_ROUTES: readonly string[] = [
   "/api/compte/export",
   "/api/compte/supprimer",
   "/api/compte/sessions",
+  // Clés d'API en libre-service : session + origine. Une clé ne doit pas
+  // pouvoir créer d'autres clés.
+  "/api/compte/cles",
   // Surveillance : export du portefeuille, webhooks, plan d'action (session
   // + origine) et lien de confirmation de l'adresse d'alerte (reçu par e-mail).
   "/api/agence/export",
@@ -136,7 +139,7 @@ export const API_ROUTES: readonly ApiRoute[] = [
     method: "GET",
     summary: "Analyser une adresse",
     description:
-      "Exécute le protocole en trois phases lorsque le worker navigateur est déployé, le moteur statique sinon. Le champ `scan.mode` dit lequel a tourné, et `degraded` pourquoi le cas échéant.",
+      "Exécute le protocole en trois phases lorsque le worker navigateur est déployé, le moteur statique sinon. Le champ `scan.mode` dit lequel a tourné, et `degraded` pourquoi le cas échéant. Le champ `crawl` liste les pages internes explorées en plus de l'accueil et des pages légales (liens et sitemap, robots.txt respecté), leur nombre dépendant de l'offre de la clé : les services repérés sur ces pages sont inventoriés, sans modifier le score, calculé sur l'accueil.",
     scope: "scan:read",
     open: false,
     params: [URL_PARAM],

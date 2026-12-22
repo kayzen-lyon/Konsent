@@ -56,10 +56,10 @@ const INTEGRATIONS: readonly Integration[] = [
     body: "Analyse d'une adresse, badge, en-têtes de sécurité, référentiel de règles, base des destinataires, veille, comparaison à une référence, brouillons documentaires. La description OpenAPI est générée depuis le registre des routes : elle ne peut pas décrire une route disparue.",
     points: [
       "Sans clé : référentiel, destinataires, juridictions, veille, décodeur TCF et badge. Les routes qui lancent une analyse exigent une clé ; l'analyse sans compte reste offerte sur la page /scan.",
-      "Avec une clé, transmise uniquement dans l'en-tête Authorization: Bearer, jamais dans l'URL : quota, portée et journal propres à votre organisation.",
+      "Avec une clé, créée en libre-service dans votre espace et transmise uniquement dans l'en-tête Authorization: Bearer, jamais dans l'URL : quota, portée et journal propres à votre organisation.",
       "Chaque réponse porte l'avertissement : un constat automatisé n'est pas une consultation juridique.",
     ],
-    link: { href: "/api/openapi.json", label: "Description OpenAPI (/api/openapi.json)" },
+    link: { href: "/developpeurs", label: "Documentation développeurs : clés, quotas, OpenAPI" },
     code: { caption: "Terminal — analyser une adresse", text: CURL },
   },
   {
@@ -181,7 +181,11 @@ export default function IntegrationsPage() {
             vaut pas certificat de conformité.
           </p>
           <p>
-            Une question sur un usage précis, un volume ou une clé d&apos;API ?{" "}
+            Une clé d&apos;API se crée dans{" "}
+            <Link href="/espace#cles-api" className="font-medium text-flame underline underline-offset-4">
+              votre espace
+            </Link>
+            . Une question sur un usage précis ou un volume ?{" "}
             <Link href="/contact" className="font-medium text-flame underline underline-offset-4">
               Écrivez-nous
             </Link>

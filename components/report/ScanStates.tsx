@@ -1,4 +1,7 @@
 import { ScanForm } from "@/components/ScanForm";
+import { cookies } from "next/headers";
+import { SESSION_COOKIE, getAccounts } from "@/lib/accounts";
+import { crawlPagesFor } from "@/lib/billing/plans";
 import { runVerdictScan } from "@/lib/engine/orchestrate";
 import { ScanError } from "@/lib/engine/scan";
 import { isWorkerConfigured } from "@/lib/engine/worker-client";
@@ -41,9 +44,20 @@ export type VerdictOutcome =
   | { ok: false; panel: React.ReactElement };
 
 /** Lance l'analyse ; en cas d'échec, renvoie le panneau d'erreur à afficher. */
+/** Offre du visiteur connecté, `null` sans session : règle les pages explorées. */
+async function visitorPlan() {
+  const accounts = getAccounts();
+  if (!accounts.available) return null;
+  const token = (await cookies()).get(SESSION_COOKIE)?.value;
+  if (!token) return null;
+  const account = await accounts.accountForSession(token).catch(() => null);
+  return account?.plan ?? null;
+}
+
 export async function runScanOrPanel(target: string): Promise<VerdictOutcome> {
   try {
-    return { ok: true, verdict: await runVerdictScan(target) };
+    const crawlPages = crawlPagesFor(await visitorPlan().catch(() => null));
+    return { ok: true, verdict: await runVerdictScan(target, undefined, { crawlPages }) };
   } catch (error) {
     if (error instanceof ScanError) {
       return {

@@ -51,6 +51,13 @@ export interface ApiKeyStore {
    */
   record(call: CallRecord): Promise<void>;
   touch(id: string, at: string): Promise<void>;
+  /** Clés d'une organisation, révoquées comprises, des plus récentes aux plus anciennes. */
+  listForOrg(orgId: string): Promise<readonly ApiKeyRecord[]>;
+  /**
+   * Révoque une clé SI elle appartient à l'organisation. Renvoie `false`
+   * sinon : un identifiant deviné ne révoque pas la clé d'un autre compte.
+   */
+  revokeOwned(id: string, orgId: string): Promise<boolean>;
 }
 
 export interface ApiKeyStoreUnavailable {
@@ -126,6 +133,23 @@ class PostgresApiKeyStore implements ApiKeyStore {
   async touch(id: string, at: string): Promise<void> {
     await this.sql`update api_keys set last_used_at = ${at} where id = ${id}`;
   }
+
+  async listForOrg(orgId: string): Promise<readonly ApiKeyRecord[]> {
+    const rows = await this.sql`
+      select * from api_keys where org_id = ${orgId} order by created_at desc limit 100`;
+    return rows.map(toRecord);
+  }
+
+  async revokeOwned(id: string, orgId: string): Promise<boolean> {
+    // L'identifiant est un uuid : une valeur mal formée ferait échouer la
+    // requête au lieu de ne rien trouver.
+    if (!/^[0-9a-f-]{36}$/i.test(id)) return false;
+    const rows = await this.sql`
+      update api_keys set revoked_at = now()
+      where id = ${id} and org_id = ${orgId} and revoked_at is null
+      returning id`;
+    return rows.length > 0;
+  }
 }
 
 export function getApiKeyStore(): ApiKeyStore | ApiKeyStoreUnavailable {
@@ -197,6 +221,18 @@ export function inMemoryApiKeyStore(seed: readonly ApiKeyRecord[] = []): ApiKeyS
       for (const record of keys.values()) {
         if (record.id === id) record.lastUsedAt = at;
       }
+    },
+    async listForOrg(orgId) {
+      return [...keys.values()].filter((k) => k.orgId === orgId).reverse();
+    },
+    async revokeOwned(id, orgId) {
+      for (const record of keys.values()) {
+        if (record.id === id && record.orgId === orgId && !record.revokedAt) {
+          record.revokedAt = new Date(0).toISOString();
+          return true;
+        }
+      }
+      return false;
     },
   };
 }

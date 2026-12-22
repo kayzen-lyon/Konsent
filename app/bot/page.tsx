@@ -46,6 +46,12 @@ export default function BotPage() {
             confidentialité, politique cookies) pour y vérifier la présence des mentions
             attendues.
           </li>
+          <li>
+            · Il lit quelques pages internes publiques (trois sans compte, dix au plus), trouvées
+            par les liens de l&apos;accueil et votre sitemap, pour y relever les services
+            référencés. Il lit d&apos;abord votre <code className="font-mono text-[13px]">robots.txt</code>{" "}
+            et le respecte, à raison d&apos;une requête par seconde au plus.
+          </li>
           <li>· Il résout des enregistrements DNS publics de vos sous-domaines.</li>
           <li>· Il lit les en-têtes de réponse HTTP.</li>
         </ul>

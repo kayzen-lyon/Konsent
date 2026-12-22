@@ -148,6 +148,17 @@ export function quotaHeaders(auth: AuthResult): Record<string, string> {
  * vérifier. `scripts/test-api.mjs` exige que toute route publique soit
  * enrobée.
  */
+/**
+ * Résultat d'authentification d'une requête en cours, pour le gestionnaire
+ * enrobé (l'offre de la clé règle par exemple le nombre de pages explorées).
+ * Une table faible : rien ne survit à la requête.
+ */
+const AUTH_OF = new WeakMap<Request, AuthResult>();
+
+export function authOf(request: Request): AuthResult | undefined {
+  return AUTH_OF.get(request);
+}
+
 export function withApiAuth<T extends unknown[]>(
   scope: Scope | null,
   handler: (request: Request, ...rest: T) => Promise<Response>,
@@ -165,6 +176,7 @@ export function withApiAuth<T extends unknown[]>(
       );
     }
 
+    AUTH_OF.set(request, auth);
     const response = await handler(request, ...rest);
 
     // Journal après coup : on enregistre le statut réellement rendu, pas

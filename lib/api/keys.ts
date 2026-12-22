@@ -123,7 +123,8 @@ export type RefusalReason =
 export const REFUSAL_MESSAGES: Record<RefusalReason, string> = {
   NO_KEY:
     "Cette route lance une analyse et exige une clé d'API : en-tête « Authorization: Bearer kzc_… ». " +
-    "Clé sur demande : https://konsent.kayzen-lyon.com/contact. L'analyse sans clé reste offerte sur " +
+    "Créez votre clé, gratuite, dans votre espace : https://konsent.kayzen-lyon.com/espace#cles-api " +
+    "(documentation : https://konsent.kayzen-lyon.com/developpeurs). L'analyse sans clé reste offerte sur " +
     "https://konsent.kayzen-lyon.com/scan.",
   UNKNOWN_KEY: "Clé inconnue ou invalide.",
   REVOKED: "Cette clé a été révoquée.",
