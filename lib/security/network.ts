@@ -131,6 +131,14 @@ const dispatcher = new Agent({
 const MAX_REDIRECTS = 5;
 
 /**
+ * Sur Cloudflare Workers, undici ne peut pas ouvrir de socket avec une résolution DNS filtrée : chaque
+ * analyse échouait (« Le site n'a pas répondu »). On y passe par le `fetch` natif. La garde SSRF reste
+ * assurée par le drapeau `global_fetch_strictly_public` du Worker (adresses publiques seulement) et par
+ * le contrôle du nom d'hôte à chaque redirection, ci-dessous.
+ */
+const SUR_WORKERS = typeof navigator !== "undefined" && navigator.userAgent === "Cloudflare-Workers";
+
+/**
  * `fetch` limité à l'internet public, redirections comprises.
  * Renvoie la dernière réponse et l'URL finale effectivement jointe.
  *
@@ -150,7 +158,11 @@ export async function safeFetch(
     }
     if (isBlockedHostname(current.hostname)) throw new BlockedTargetError();
 
-    const response = await undiciFetch(current, { ...init, redirect: "manual", dispatcher });
+    const response = SUR_WORKERS
+      ? ((await globalThis.fetch(current, { ...(init as RequestInit), redirect: "manual" })) as unknown as Awaited<
+          ReturnType<typeof undiciFetch>
+        >)
+      : await undiciFetch(current, { ...init, redirect: "manual", dispatcher });
     const location = response.headers.get("location");
     if (response.status >= 300 && response.status < 400 && location && options.followRedirects !== false) {
       // Le corps d'une redirection n'est pas lu : on libère la connexion.
