@@ -41,6 +41,11 @@ check(
   wrangler.services?.length === 1 && wrangler.services[0].binding === "WORKER_SELF_REFERENCE" && wrangler.services[0].service === "konsent",
 );
 check("aucun secret ni variable déclarés dans le dépôt", !("vars" in wrangler) && !/sk_live|sk_test|postgres(ql)?:\/\//i.test(read("wrangler.jsonc")));
+const toml = read("wrangler.toml");
+check(
+  "wrangler.toml présent (sinon la commande de build réécrit wrangler.jsonc) et sans configuration",
+  toml.split("\n").every((l) => l.trim() === "" || l.trim().startsWith("#")),
+);
 const crons = wrangler.triggers?.crons ?? [];
 check("des crons sont déclarés", crons.length > 0);
 check(
