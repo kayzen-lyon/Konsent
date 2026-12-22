@@ -6,7 +6,7 @@ import { EDITOR } from "@/lib/disclaimer";
 export const metadata: Metadata = {
   title: "Mentions légales",
   description:
-    "Éditeur, directeur de la publication, hébergeur et propriété intellectuelle du site Konsent, service édité par KAYZEN (Tarek BELHADJ, entrepreneur individuel).",
+    "Éditeur, directeur de la publication, hébergeur et propriété intellectuelle du site Konsent, service édité par KAYZEN EI.",
 };
 
 /**

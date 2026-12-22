@@ -1,3 +1,5 @@
+import { DOMAIN_QUOTA } from "../agency/tenancy";
+import { GRACE_DAYS, ensureLinkTable } from "../pro";
 import { createHash, randomBytes } from "node:crypto";
 import type { Baseline } from "../monitoring/baseline";
 import type { Change } from "../monitoring/diff";
@@ -254,10 +256,19 @@ class PostgresStorage implements Storage {
   }
 
   async dueDomains(limit: number): Promise<readonly MonitoredDomain[]> {
+    await ensureLinkTable(this.sql);
+    // Un abonnement terminé ne supprime rien : au-delà du volume gratuit, les domaines les plus
+    // récents attendent, sans analyse, qu'une place se libère ou que l'abonnement reprenne.
     const rows = await this.sql`
-      select * from monitored_domains
-      where active and verified_at is not null and next_run_at <= now()
-      order by next_run_at asc limit ${limit}`;
+      select d.* from monitored_domains d
+      left join kayzen_links l on l.account_id = d.account_id
+      where d.active and d.verified_at is not null and d.next_run_at <= now()
+        and (d.account_id is null
+             or l.pro_until > now() - make_interval(days => ${GRACE_DAYS}::int)
+             or (select count(*) from monitored_domains o
+                 where o.account_id = d.account_id and o.active
+                   and (o.created_at, o.id) < (d.created_at, d.id)) < ${DOMAIN_QUOTA.agence}::int)
+      order by d.next_run_at asc limit ${limit}`;
     return rows.map(toDomain);
   }
 

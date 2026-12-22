@@ -6,7 +6,7 @@
  * Version:           1.0.0
  * Requires at least: 5.8
  * Requires PHP:      7.4
- * Author:            KAYZEN (Tarek BELHADJ EI)
+ * Author:            KAYZEN EI
  * Author URI:        https://konsent.kayzen-lyon.com
  * License:           MIT
  * License URI:       https://opensource.org/licenses/MIT

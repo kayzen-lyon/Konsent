@@ -1,4 +1,4 @@
-import { effectivePlan, type PlanId } from "../billing/plans";
+import { KONSENT_PRO, effectivePlan, type PlanId } from "../billing/plans";
 
 /**
  * Cloisonnement des sous-comptes agence.
@@ -23,6 +23,8 @@ export interface Actor {
   plan: PlanId;
   /** Identifiant du compte parent. `null` pour un compte de premier niveau. */
   parentId: string | null;
+  /** Konsent Pro en cours (`lib/pro`). Ne change QUE le nombre de domaines, jamais un droit d'accès. */
+  pro?: boolean;
 }
 
 /** Ressource rattachée à exactement un compte. */
@@ -175,6 +177,8 @@ export const DOMAIN_QUOTA: Record<PlanId, number> = {
 };
 
 export function domainQuotaFor(actor: Actor): number {
+  // Un abonnement appartient à celui qui le paie, sous-compte compris.
+  if (actor.pro) return KONSENT_PRO.domains;
   // Un sous-compte est servi au titre de l'offre de son agence, mais domaine
   // par domaine : un client, un domaine, sauf décision contraire de l'agence.
   return isSubAccount(actor) ? 1 : DOMAIN_QUOTA[effectivePlan(actor.plan)];

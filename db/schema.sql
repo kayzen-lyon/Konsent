@@ -39,6 +39,16 @@ create table if not exists accounts (
 create index if not exists accounts_parent_idx on accounts (parent_id);
 create index if not exists accounts_invited_parent_idx on accounts (invited_parent_id);
 
+-- Compte KAYZEN relié, et fin du droit Konsent Pro (lib/pro).
+create table if not exists kayzen_links (
+  account_id uuid primary key references accounts (id) on delete cascade,
+  compte_id  text not null unique,
+  pro_until  timestamptz,
+  pro_offre  text,
+  checked_at timestamptz,
+  created_at timestamptz not null default now()
+);
+
 create table if not exists login_tokens (
   id          uuid primary key default gen_random_uuid(),
   email       text not null,

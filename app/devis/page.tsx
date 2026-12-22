@@ -216,7 +216,7 @@ export default async function QuotePage({
           <div>
             <dt className="font-bold text-ink-2">Prestataire</dt>
             <dd className="text-muted">
-              {EDITOR.legalName} ({EDITOR.tradeName}), SIREN {EDITOR.siren}, {EDITOR.address}.
+              {EDITOR.legalName}, SIREN {EDITOR.siren}, {EDITOR.address}.
               {EDITOR.vatMention}.
             </dd>
           </div>

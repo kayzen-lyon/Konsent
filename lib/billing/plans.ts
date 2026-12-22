@@ -33,6 +33,8 @@ export interface PlanFeature {
    * part » sont deux choses différentes. La surveillance a enregistré ses
    * alertes en base pendant des semaines sans jamais en envoyer une seule.
    * Le code seul ne suffit donc pas à tenir une promesse.
+   *
+   * `EMAIL` n'est pas une variable : il désigne la capacité d'envoi (`emailConfigured()`).
    */
   requiresEnv?: readonly string[];
 }
@@ -80,7 +82,7 @@ export const PLANS: readonly Plan[] = [
       {
         label: "Alerte en cas de nouveau traceur",
         delivered: true,
-        requiresEnv: ["RESEND_API_KEY", "KONSENT_MAIL_FROM"],
+        requiresEnv: ["EMAIL"],
       },
       { label: "Historique de score conservé 13 mois", delivered: true },
       {
@@ -211,7 +213,7 @@ export const FREE_PLAN: Plan = {
     {
       label: "Alerte par e-mail en cas de nouveau traceur",
       delivered: true,
-      requiresEnv: ["RESEND_API_KEY", "KONSENT_MAIL_FROM"],
+      requiresEnv: ["EMAIL"],
     },
     {
       label: "Vue portefeuille et sous-comptes clients cloisonnés",
@@ -222,15 +224,14 @@ export const FREE_PLAN: Plan = {
     {
       label: "Bulletin du lundi par domaine : nouveaux traceurs, destinataires, refus respecté ou non",
       delivered: true,
-      requiresEnv: ["DATABASE_URL", "RESEND_API_KEY", "KONSENT_MAIL_FROM"],
+      requiresEnv: ["DATABASE_URL", "EMAIL"],
     },
     {
       label: "Alerte immédiate si un traceur reste actif après le refus",
       delivered: true,
       requiresEnv: [
         "DATABASE_URL",
-        "RESEND_API_KEY",
-        "KONSENT_MAIL_FROM",
+        "EMAIL",
         "KONSENT_WORKER_URL",
         "KONSENT_WORKER_SECRET",
       ],
@@ -291,6 +292,20 @@ export const CRAWL_PAGES: Record<PlanId, number> = {
 
 /** Plafond absolu d'exploration, toutes offres confondues (sous-requêtes du Worker). */
 export const CRAWL_PAGES_CEILING = 10;
+
+/**
+ * Konsent Pro (22/12/2026) : le seul abonnement de Konsent.
+ *
+ * Il n'enlève rien au gratuit, il ajoute du volume. Vendu et facturé par le compte KAYZEN ; le prix
+ * ci-dessous doit rester celui du catalogue `offres.json` (4,99 €/mois). Le droit se lit dans `lib/pro`.
+ */
+export const KONSENT_PRO = {
+  offre: "konsent_pro",
+  price: "4,99 €",
+  domains: 100,
+  /** Appels par clé et par période de 30 jours. */
+  apiQuota: 40_000,
+} as const;
 
 export function apiQuotaFor(id: PlanId): number {
   return API_MONTHLY_QUOTA[effectivePlan(id)];

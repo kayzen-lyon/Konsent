@@ -1,14 +1,16 @@
 import Link from "next/link";
-import { FREE_PLAN } from "@/lib/billing/plans";
+import { FREE_PLAN, KONSENT_PRO, apiQuotaFor } from "@/lib/billing/plans";
+import { DOMAIN_QUOTA } from "@/lib/agency/tenancy";
 import { misconfigured } from "@/lib/billing/readiness";
 import type { Metadata } from "next";
 import { Disclaimer } from "@/components/primitives";
-import { URL_OFFRES_KAYZEN } from "@/lib/kayzen";
+import { LIENS_COMPTE, URL_OFFRES_KAYZEN } from "@/lib/kayzen";
+import { EDITOR } from "@/lib/disclaimer";
 
 export const metadata: Metadata = {
   title: "Tarifs",
   description:
-    "Konsent est gratuit : analyse RGPD des cookies et traceurs, surveillance, archive de preuve et espace agence, sans abonnement. Code source public sous licence FSL-1.1-MIT.",
+    "Konsent est gratuit : analyse RGPD des cookies et traceurs, surveillance, archive de preuve et espace agence. Konsent Pro, facultatif, à 4,99 € par mois pour 100 domaines surveillés. Code source public sous licence FSL-1.1-MIT.",
 };
 
 /**
@@ -41,7 +43,8 @@ export default function PricingPage() {
         </h1>
         <p className="mt-4 text-[15px] leading-relaxed text-muted">
           Toutes les fonctionnalités, pour tous : analyse, surveillance, archive de preuve,
-          espace agence. Sans abonnement ni carte bancaire.
+          espace agence. Sans carte bancaire. Un abonnement facultatif, Konsent Pro, ajoute du
+          volume à qui surveille beaucoup de sites.
         </p>
         <p className="mt-4 text-[15px] leading-relaxed text-muted">
           Le code source est public, sous licence{" "}
@@ -114,8 +117,66 @@ export default function PricingPage() {
         </section>
       </div>
 
+      <section
+        id="konsent-pro"
+        aria-labelledby="konsent-pro-titre"
+        className="mt-10 scroll-mt-28 rounded-xl border border-line bg-surface p-6"
+      >
+        <h2 id="konsent-pro-titre" className="display text-2xl text-ink-2">
+          Konsent Pro
+        </h2>
+        <p className="mt-1 text-ink-2">
+          <span className="tabular text-3xl font-semibold">{KONSENT_PRO.price}</span> par mois
+        </p>
+        <p className="mt-3 max-w-2xl text-[15px] leading-relaxed text-muted">
+          Tout ce qui est gratuit le reste. L&apos;abonnement augmente deux volumes, et rien d&apos;autre.
+        </p>
+        <div className="mt-4 overflow-x-auto">
+          <table className="w-full max-w-2xl text-left text-sm text-ink-2">
+            <caption className="sr-only">Volumes gratuits et volumes de Konsent Pro</caption>
+            <thead>
+              <tr className="border-b border-line text-muted">
+                <th scope="col" className="py-2 pr-4 font-semibold">Volume</th>
+                <th scope="col" className="py-2 pr-4 font-semibold">Gratuit</th>
+                <th scope="col" className="py-2 font-semibold">Konsent Pro</th>
+              </tr>
+            </thead>
+            <tbody className="tabular">
+              <tr className="border-b border-line">
+                <th scope="row" className="py-2 pr-4 font-normal">Domaines surveillés par compte</th>
+                <td className="py-2 pr-4">{DOMAIN_QUOTA.agence}</td>
+                <td className="py-2 font-semibold">{KONSENT_PRO.domains}</td>
+              </tr>
+              <tr>
+                <th scope="row" className="py-2 pr-4 font-normal">Appels d&apos;API par clé, sur 30 jours</th>
+                <td className="py-2 pr-4">{apiQuotaFor("agence").toLocaleString("fr-FR")}</td>
+                <td className="py-2 font-semibold">{KONSENT_PRO.apiQuota.toLocaleString("fr-FR")}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <a
+          href="/api/auth/kayzen?suite=payer"
+          className="mt-5 inline-flex min-h-11 items-center rounded-full bg-flame px-5 text-sm font-semibold text-white hover:bg-flame-dark"
+        >
+          S&apos;abonner, {KONSENT_PRO.price}/mois
+        </a>
+        <p className="mt-4 max-w-2xl text-[13px] leading-relaxed text-muted">
+          Paiement par Stripe, avec votre compte KAYZEN (gratuit, sans mot de passe). Résiliable à tout
+          moment, effet à la fin du mois payé : vos domaines et leur historique restent, mais seuls les
+          25 premiers continuent d&apos;être analysés. Compris dans KAYZEN Pro. {EDITOR.vatMention}.
+        </p>
+        <nav aria-label="Compte et contrat KAYZEN" className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-[13px]">
+          {LIENS_COMPTE.map((l) => (
+            <a key={l.libelle} href={l.href} className="text-ink-2 underline underline-offset-2">
+              {l.libelle}
+            </a>
+          ))}
+        </nav>
+      </section>
+
       <p className="mt-10 text-sm text-muted">
-        Konsent reste gratuit, sans limite.{" "}
+        Les fonctionnalités de Konsent restent gratuites.{" "}
         <a href={URL_OFFRES_KAYZEN} className="underline underline-offset-2">
           Offres KAYZEN
         </a>
@@ -155,7 +216,7 @@ export default function PricingPage() {
           </table>
         </div>
         <p className="mt-3 text-xs text-muted">
-          Tarifs indicatifs nets — TVA non applicable, art. L. 233-3 du CIBS — susceptibles d&apos;évoluer selon le périmètre réel.
+          Tarifs indicatifs nets. {EDITOR.vatMention}. Ils sont susceptibles d&apos;évoluer selon le périmètre réel.
         </p>
       </section>
 

@@ -6,7 +6,7 @@
  * chaque réponse d'API ou d'outil MCP — où elles ne sont pas désactivables.
  */
 
-export const DISCLAIMER_LONG = `Konsent est un outil d'analyse technique automatisée. Les résultats produits sont purement indicatifs et reposent sur l'observation du comportement d'un client automatisé à un instant donné, dans une configuration donnée. Ils ne constituent ni un audit juridique, ni une consultation juridique, ni une certification de conformité, et n'engagent pas la responsabilité de l'éditeur, KAYZEN (Tarek BELHADJ, entrepreneur individuel), quant à l'appréciation qui pourrait être portée par une autorité de contrôle ou une juridiction. Seul un professionnel du droit habilité peut qualifier juridiquement une situation au regard du règlement (UE) 2016/679, de la loi n° 78-17 du 6 janvier 1978 modifiée et des textes applicables. Les montants mentionnés correspondent à des plafonds légaux théoriques et non à une prévision de sanction. Les documents générés sont des modèles à personnaliser et à faire valider avant toute utilisation.`;
+export const DISCLAIMER_LONG = `Konsent est un outil d'analyse technique automatisée. Les résultats produits sont purement indicatifs et reposent sur l'observation du comportement d'un client automatisé à un instant donné, dans une configuration donnée. Ils ne constituent ni un audit juridique, ni une consultation juridique, ni une certification de conformité, et n'engagent pas la responsabilité de l'éditeur, KAYZEN EI, quant à l'appréciation qui pourrait être portée par une autorité de contrôle ou une juridiction. Seul un professionnel du droit habilité peut qualifier juridiquement une situation au regard du règlement (UE) 2016/679, de la loi n° 78-17 du 6 janvier 1978 modifiée et des textes applicables. Les montants mentionnés correspondent à des plafonds légaux théoriques et non à une prévision de sanction. Les documents générés sont des modèles à personnaliser et à faire valider avant toute utilisation.`;
 
 export const DISCLAIMER_SHORT =
   "Analyse technique automatisée — résultat indicatif, non juridique. Ne constitue ni une consultation ni une certification.";
@@ -33,8 +33,8 @@ export function constatWording(reference: string): string {
  * confondre dans des mentions légales est une inexactitude relevable.
  */
 export const EDITOR = {
-  /** Dénomination : nom de l'entrepreneur suivi de « EI » (art. R. 526-26 C. com.). */
-  legalName: "Tarek BELHADJ EI",
+  /** Nom affiché partout. Le nom de l'entrepreneur (`director`) reste aux mentions légales et aux CGV, où la loi l'exige. */
+  legalName: "KAYZEN EI",
   tradeName: "KAYZEN",
   legalForm: "Entreprise individuelle (micro-entreprise)",
   director: "Tarek BELHADJ",
@@ -42,7 +42,8 @@ export const EDITOR = {
   siret: "493 857 262 00098",
   apeCode: "62.01Z",
   /** Franchise en base : aucune TVA facturée, aucun numéro intracommunautaire affiché. */
-  vatMention: "TVA non applicable, art. L. 233-3 du CIBS",
+  /** Vraie avant et après le changement de texte : des pages construites à l'avance la portent. */
+  vatMention: "TVA non applicable, art. 293 B du CGI (art. L. 233-3 du CIBS à compter du 1er janvier 2027)",
   address: "6 rue Pierre Termier, 69009 Lyon",
   street: "6 rue Pierre Termier",
   postalCode: "69009",

@@ -21,7 +21,7 @@ Konsent ajoute un widget « Konsent — conformité RGPD » au tableau de bord d
 
 Le score est le résultat d'une analyse technique, automatisée et indicative. Il ne vaut ni certificat de conformité, ni consultation juridique.
 
-Éditeur : KAYZEN (Tarek BELHADJ EI), Lyon.
+Éditeur : KAYZEN EI, Lyon.
 
 == Service externe ==
 

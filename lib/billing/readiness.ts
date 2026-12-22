@@ -1,3 +1,4 @@
+import { emailConfigured } from "../email";
 import { ALL_FEATURES_FREE, PLANS, type Plan, type PlanId } from "./plans";
 
 /**
@@ -48,7 +49,7 @@ export function misconfigured(plan: Plan): readonly { label: string; missing: re
     .filter((f) => f.delivered && f.requiresEnv?.length)
     .map((f) => ({
       label: f.label,
-      missing: (f.requiresEnv ?? []).filter((key) => !process.env[key]),
+      missing: (f.requiresEnv ?? []).filter((key) => (key === "EMAIL" ? !emailConfigured() : !process.env[key])),
     }))
     .filter((f) => f.missing.length > 0);
 }

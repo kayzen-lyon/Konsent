@@ -17,6 +17,9 @@ import { WebhookSettings } from "@/components/monitoring/WebhookSettings";
 import { Disclaimer, SectionTitle } from "@/components/primitives";
 import { SESSION_COOKIE, getAccounts } from "@/lib/accounts";
 import { domainQuotaFor } from "@/lib/agency/tenancy";
+import { KonsentPro } from "@/components/account/KonsentPro";
+import { effectiveQuota } from "@/lib/api/store";
+import { proStatus } from "@/lib/pro";
 import { emailConfigured } from "@/lib/email";
 import { buildActionPlan } from "@/lib/monitoring/action-plan";
 import { SEVERITY_LABELS } from "@/lib/rulepack";
@@ -79,7 +82,9 @@ export default async function AccountPage({
   // Un compte ne voit QUE ses propres domaines ici — y compris une agence,
   // dont le portefeuille complet vit sur /agence. Cette page est l'espace
   // personnel, pas la vue de gestion.
-  const actor = { id: account.id, plan: account.plan, parentId: account.parentId };
+  const arrival = param("pro");
+  const pro = await proStatus(account.id, { force: arrival !== undefined });
+  const actor = { id: account.id, plan: account.plan, parentId: account.parentId, pro: pro.active };
   const storage = getStorage();
   const domains = storage.available
     ? await storage.domainsForAccounts([account.id]).catch(() => [])
@@ -152,7 +157,7 @@ export default async function AccountPage({
       <p className="tech text-[10px] text-accent">Espace client</p>
       <h1 className="display mt-2 text-3xl text-ink-2">{account.email}</h1>
       <p className="mt-3 text-[15px] text-muted">
-        Offre en cours : <strong className="text-ink-2">{plan.name}</strong> · compte ouvert le{" "}
+        Offre en cours : <strong className="text-ink-2">{pro.active ? "Konsent Pro" : plan.name}</strong> · compte ouvert le{" "}
         {new Date(account.createdAt).toLocaleDateString("fr-FR")}
       </p>
 
@@ -164,6 +169,8 @@ export default async function AccountPage({
           les siens, ni ceux de ses autres clients.
         </p>
       ) : null}
+
+      <KonsentPro status={pro} arrival={arrival} />
 
       <section className="mt-10">
         <OwnedDomains
@@ -280,7 +287,7 @@ export default async function AccountPage({
           <ApiKeys
             initial={apiKeys}
             scopes={SCOPES.map((s) => ({ id: s, label: SCOPE_LABELS[s] }))}
-            quota={apiQuotaFor(account.plan)}
+            quota={effectiveQuota(apiQuotaFor(account.plan), pro.active)}
             maxActive={MAX_ACTIVE_API_KEYS}
           />
         ) : (

@@ -55,7 +55,7 @@ export async function GET(request: Request) {
   const payload = {
     format: "konsent-export/1",
     generatedAt,
-    controller: { name: `${EDITOR.legalName} (${EDITOR.tradeName})`, contact: EDITOR.email },
+    controller: { name: EDITOR.legalName, contact: EDITOR.email },
     legalBasis: "Article 20 du RGPD (droit à la portabilité) et article 15 (droit d'accès).",
     notes: [
       "Les empreintes de jetons de session et de clés d'API ne sont pas exportées : ce ne sont pas des données vous concernant, et elles ne permettent rien d'autre que d'authentifier.",
@@ -68,6 +68,7 @@ export async function GET(request: Request) {
     apiCalls: data.apiCalls,
     subAccounts: data.subAccounts,
     pendingInvitationsSent: data.pendingInvitationsSent,
+    kayzen: data.kayzen,
     monitoring: monitoring ?? { domains: [], history: [], alerts: [] },
   };
 

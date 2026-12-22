@@ -34,7 +34,7 @@ export function alertConfirmationEmail(input: { hostname: string; url: string })
       `Si vous n'êtes pas à l'origine de cette demande, ignorez ce message : sans`,
       `confirmation, aucune alerte ne vous sera envoyée.`,
       ``,
-      `Konsent — KAYZEN (Tarek BELHADJ EI)`,
+      `Konsent — KAYZEN EI`,
     ].join("\n"),
   };
 }

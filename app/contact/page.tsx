@@ -52,7 +52,7 @@ export default function ContactPage() {
             ],
             [
               "Qui les reçoit",
-              "Notre boîte de réception, et notre prestataire d'acheminement Resend, établi dans l'Union européenne. Personne d'autre. Aucune revente, aucun profilage, aucune décision automatisée.",
+              "Notre boîte de réception, et Cloudflare, Inc. (États-Unis), notre hébergeur, qui achemine le message. Personne d'autre. Aucune revente, aucun profilage, aucune décision automatisée.",
             ],
             [
               "Combien de temps",

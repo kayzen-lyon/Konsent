@@ -18,6 +18,8 @@ const ERRORS: Record<string, string> = {
   "jeton-absent": "Ce lien est incomplet. Demandez-en un nouveau.",
   "autre-navigateur":
     "Pour votre sécurité, ce lien ne fonctionne que dans le navigateur où vous l'avez demandé. Ouvrez-le depuis ce navigateur, ou demandez-en un nouveau ici.",
+  kayzen:
+    "La connexion au compte KAYZEN n'a pas abouti. Réessayez, ou demandez un lien de connexion ici.",
   technique: "Une erreur technique est survenue. Réessayez dans un instant.",
   indisponible:
     "Les comptes ne sont pas activés sur cette instance. L'analyse à la demande reste disponible, sans inscription.",
@@ -57,7 +59,7 @@ export default async function LoginPage({
         Le compte, gratuit, sert à ce qui doit être gardé dans le temps :
       </p>
       <ul className="mt-3 space-y-1.5 text-[15px] leading-relaxed text-ink-2">
-        <li>· la surveillance automatique de vos sites (jusqu&apos;à 25) ;</li>
+        <li>· la surveillance automatique de vos sites (jusqu&apos;à 25, ou 100 avec Konsent Pro) ;</li>
         <li>· une alerte par e-mail si un nouveau traceur apparaît ;</li>
         <li>· l&apos;historique de votre score sur 13 mois ;</li>
         <li>· le plan d&apos;action, avec le suivi des corrections ;</li>
@@ -75,7 +77,15 @@ export default async function LoginPage({
       ) : null}
 
       {accounts.available ? (
-        <LoginForm />
+        <>
+          <LoginForm />
+          <p className="mt-6 border-t border-line pt-6 text-[15px] text-muted">
+            Vous avez un compte KAYZEN ?{" "}
+            <a href="/api/auth/kayzen" className="font-medium text-flame underline underline-offset-4">
+              Continuer avec mon compte KAYZEN
+            </a>
+          </p>
+        </>
       ) : (
         <div className="mt-8 rounded-lg border border-line bg-slate-50 p-6 text-[15px] leading-relaxed text-muted">
           <p className="text-ink-2">Les comptes ne sont pas activés sur cette instance.</p>

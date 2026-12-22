@@ -33,6 +33,7 @@ export const RATE_RULES = {
   remediation: { name: "remediation", limit: 20, windowSeconds: 600 },
   loginIp: { name: "lien-ip", limit: 5, windowSeconds: 900 },
   loginEmail: { name: "lien-email", limit: 3, windowSeconds: 900 },
+  kayzenIp: { name: "kayzen-ip", limit: 20, windowSeconds: 900 },
   contact: { name: "contact", limit: 5, windowSeconds: 3600 },
   newsletterIp: { name: "veille-ip", limit: 5, windowSeconds: 3600 },
   newsletterEmail: { name: "veille-email", limit: 3, windowSeconds: 86400 },

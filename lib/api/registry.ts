@@ -118,6 +118,7 @@ export const INTERNAL_ROUTES: readonly string[] = [
   // Envoi du résumé d'analyse à l'adresse du compte : session + origine.
   "/api/espace/rapport-email",
   "/api/auth/lien",
+  "/api/auth/kayzen",
   "/api/auth/session",
   // Fiche de contact de l'éditeur. Ne sert aucune donnée d'audit et ne
   // renvoie que ce que les mentions légales affichent déjà.

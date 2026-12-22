@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { dbConfigured, getSql } from "@/lib/db";
 import { emailConfigured } from "@/lib/email";
 import { isWorkerConfigured } from "@/lib/engine/worker-client";
-import { stripeConfigured } from "@/lib/billing/stripe";
+import { binding } from "@/lib/cloudflare";
 import { RULEPACK } from "@/lib/rulepack";
 
 export const metadata: Metadata = {
@@ -11,9 +11,9 @@ export const metadata: Metadata = {
     "État en temps réel des composants de Konsent : moteur d'analyse, base de données, envoi d'e-mails, paiement.",
 };
 
-// Recalculé au plus une fois par minute : la page reste rapide et la base
-// n'est pas sollicitée à chaque visite.
-export const revalidate = 60;
+// Calculé à la demande : le cache de ce déploiement est figé au build, un état mis en cache y resterait
+// celui du jour du déploiement.
+export const dynamic = "force-dynamic";
 
 type State = "ok" | "degraded" | "off" | "inactive";
 
@@ -58,9 +58,11 @@ export default async function StatusPage() {
       detail: emailConfigured() ? "L'envoi d'e-mails est configuré." : "Aucun service d'envoi configuré.",
     },
     {
-      name: "Souscription en ligne",
-      state: stripeConfigured() ? "ok" : "inactive",
-      detail: stripeConfigured() ? "Le paiement en ligne est ouvert." : "Le paiement en ligne n'est pas ouvert.",
+      name: "Souscription à Konsent Pro",
+      state: binding("COMPTE") ? "ok" : "inactive",
+      detail: binding("COMPTE")
+        ? "Paiement par le compte KAYZEN ; droits lus par Konsent."
+        : "Le compte KAYZEN n'est pas relié à cette instance.",
     },
   ];
   // « Non activé » est un choix de configuration, pas une panne : il ne

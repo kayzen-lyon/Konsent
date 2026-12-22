@@ -1,6 +1,7 @@
 import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
 import type { PlanId } from "../billing/plans";
 import { dbConfigured, getSql, iso, isoOrNull, type Sql } from "../db";
+import { ensureLinkTable } from "../pro";
 
 /**
  * Comptes et sessions.
@@ -28,6 +29,7 @@ export const MAGIC_LINK_TTL_MINUTES = 15;
 
 /** Durée d'une session. Trente jours, renouvelée à l'usage. */
 const SESSION_TTL_DAYS = 30;
+export const SESSION_MAX_AGE_SECONDS = SESSION_TTL_DAYS * 86_400;
 
 export const SESSION_COOKIE = "konsent_session";
 
@@ -61,6 +63,11 @@ export interface Accounts {
   available: true;
   requestMagicLink(email: string): Promise<{ token: string; expiresAt: string }>;
   consumeMagicLink(token: string): Promise<{ sessionToken: string; account: Account } | null>;
+  /**
+   * Ouvre une session pour une adresse DÉJÀ prouvée ailleurs (compte KAYZEN). L'appelant répond de
+   * cette preuve : seule `app/api/auth/kayzen` s'en sert (contrôlé par `scripts/test-pro.mjs`).
+   */
+  openVerifiedSession(email: string): Promise<{ sessionToken: string; account: Account }>;
   accountForSession(sessionToken: string): Promise<Account | null>;
   endSession(sessionToken: string): Promise<void>;
   purgeExpired(): Promise<number>;
@@ -156,6 +163,8 @@ export interface AccountDataExport {
   }[];
   subAccounts: readonly { id: string; email: string; createdAt: string }[];
   pendingInvitationsSent: readonly { id: string; email: string; createdAt: string }[];
+  /** Compte KAYZEN relié et fin du droit Konsent Pro, s'il y en a un. */
+  kayzen: { compteId: string; proUntil: string | null; linkedAt: string } | null;
 }
 
 export type AccountDeletion =
@@ -233,13 +242,25 @@ class PostgresAccounts implements Accounts {
     const accountRow = accounts[0];
     if (!accountRow) return null;
 
+    const account = toAccount(accountRow);
+    return { sessionToken: await this.openSession(account.id), account };
+  }
+
+  private async openSession(accountId: string): Promise<string> {
     const sessionToken = newToken();
     const sessionExpiry = new Date(Date.now() + SESSION_TTL_DAYS * 86_400_000).toISOString();
     await this.sql`
       insert into sessions (account_id, token_hash, expires_at)
-      values (${accountRow["id"]}, ${fingerprint(sessionToken)}, ${sessionExpiry})`;
+      values (${accountId}, ${fingerprint(sessionToken)}, ${sessionExpiry})`;
+    return sessionToken;
+  }
 
-    return { sessionToken, account: toAccount(accountRow) };
+  async openVerifiedSession(email: string): Promise<{ sessionToken: string; account: Account }> {
+    const normalized = normalizeEmail(email);
+    await this.upsertAccount(normalized);
+    const rows = await this.sql`select * from accounts where email = ${normalized}`;
+    const account = toAccount(rows[0]!);
+    return { sessionToken: await this.openSession(account.id), account };
   }
 
   async accountForSession(sessionToken: string): Promise<Account | null> {
@@ -337,7 +358,8 @@ class PostgresAccounts implements Accounts {
     const a = accountRows[0];
     if (!a) return null;
 
-    const [sessions, keys, calls, children, invited] = await Promise.all([
+    await ensureLinkTable(this.sql);
+    const [sessions, keys, calls, children, invited, links] = await Promise.all([
       this.sql`
         select id, created_at, expires_at, expires_at <= now() as expired
         from sessions where account_id = ${accountId} order by created_at desc`,
@@ -353,6 +375,8 @@ class PostgresAccounts implements Accounts {
       this.sql`
         select id, email, created_at from accounts
         where invited_parent_id = ${accountId} order by created_at asc`,
+      this.sql`
+        select compte_id, pro_until, created_at from kayzen_links where account_id = ${accountId}`,
     ]);
 
     const brief = (r: Record<string, unknown>) => ({
@@ -398,6 +422,13 @@ class PostgresAccounts implements Accounts {
       })),
       subAccounts: children.map(brief),
       pendingInvitationsSent: invited.map(brief),
+      kayzen: links[0]
+        ? {
+            compteId: String(links[0]["compte_id"]),
+            proUntil: isoOrNull(links[0]["pro_until"]),
+            linkedAt: iso(links[0]["created_at"]),
+          }
+        : null,
     };
   }
 

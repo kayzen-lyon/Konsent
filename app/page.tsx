@@ -405,11 +405,12 @@ export default function HomePage() {
       {/* ═══════════════════ TARIFS ═══════════════════ */}
       <section className="mx-auto max-w-7xl px-5 py-20 [content-visibility:auto] [contain-intrinsic-size:auto_1200px] print:[content-visibility:visible]">
         <div className="mx-auto max-w-2xl text-center">
-          <h2 className="display text-3xl text-ink-2 sm:text-4xl">Tout est gratuit</h2>
+          <h2 className="display text-3xl text-ink-2 sm:text-4xl">Toutes les fonctionnalités sont gratuites</h2>
           <p className="mt-4 text-[15px] leading-relaxed text-muted">
             Analyse, surveillance, archive de preuve et espace agence : toutes les
-            fonctionnalités de Konsent, pour tous, sans abonnement ni carte bancaire. Le code
-            source est public, sous licence FSL-1.1-MIT.
+            fonctionnalités de Konsent, sans carte bancaire. Un seul abonnement facultatif, Konsent
+            Pro, ajoute du volume : 100 domaines surveillés, pour 4,99 € par mois. Le code source
+            est public, sous licence FSL-1.1-MIT.
           </p>
         </div>
 
@@ -511,7 +512,7 @@ export default function HomePage() {
 
         <p className="mt-6 text-center text-sm text-muted">
           <Link href="/tarifs" className="text-flame hover:underline">
-            Ce qui est inclus, ce qui ne l&apos;est pas encore, et les prestations facultatives
+            Ce qui est inclus, Konsent Pro, et les prestations facultatives
           </Link>
         </p>
       </section>

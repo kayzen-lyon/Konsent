@@ -7,6 +7,7 @@ import { REFUSAL_MESSAGES, type RefusalReason } from "@/lib/api/keys";
 import { API_ACCESS_NOTE, API_ROUTES, SCOPES, SCOPE_LABELS } from "@/lib/api/registry";
 import {
   API_MONTHLY_QUOTA,
+  KONSENT_PRO,
   CRAWL_PAGES,
   MAX_ACTIVE_API_KEYS,
   PLANS,
@@ -128,8 +129,8 @@ export default function DevelopersPage() {
         <ul className="mt-4 max-w-3xl list-disc space-y-1.5 pl-5 text-[15px] leading-relaxed text-muted">
           {ALL_FEATURES_FREE ? (
             <li>
-              Konsent est actuellement gratuit pour tous : chaque compte reçoit les droits de
-              l&apos;offre la plus complète, soit {fmt(apiQuotaFor("agence"))} appels par clé.
+              Chaque compte gratuit reçoit les droits de
+              l&apos;offre la plus complète, soit {fmt(apiQuotaFor("agence"))} appels par clé. <Link href="/tarifs#konsent-pro">Konsent Pro</Link> porte ce quota à {fmt(KONSENT_PRO.apiQuota)}, clés existantes comprises.
             </li>
           ) : null}
           <li>{MAX_ACTIVE_API_KEYS} clés actives au plus par compte.</li>

@@ -38,7 +38,7 @@ check("les variables du tableau de bord sont conservées au déploiement", wrang
 check("liaison ASSETS inchangée", wrangler.assets?.binding === "ASSETS" && wrangler.assets?.directory === ".open-next/assets");
 check(
   "liaison WORKER_SELF_REFERENCE inchangée",
-  wrangler.services?.length === 1 && wrangler.services[0].binding === "WORKER_SELF_REFERENCE" && wrangler.services[0].service === "konsent",
+  wrangler.services?.length === 2 && wrangler.services[0].binding === "WORKER_SELF_REFERENCE" && wrangler.services[0].service === "konsent",
 );
 check("aucun secret ni variable déclarés dans le dépôt", !("vars" in wrangler) && !/sk_live|sk_test|postgres(ql)?:\/\//i.test(read("wrangler.jsonc")));
 const toml = read("wrangler.toml");

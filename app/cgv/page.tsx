@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Article, LegalPage, PendingReview } from "@/components/Legal";
-import { ALL_FEATURES_FREE, PLANS } from "@/lib/billing/plans";
-import { isSellable } from "@/lib/billing/readiness";
+import { DOMAIN_QUOTA } from "@/lib/agency/tenancy";
+import { KONSENT_PRO, apiQuotaFor } from "@/lib/billing/plans";
 import { EDITOR } from "@/lib/disclaimer";
 
 export const metadata: Metadata = {
@@ -10,8 +10,6 @@ export const metadata: Metadata = {
   description:
     "Tarifs, souscription, paiement, durée, résiliation et droit de rétractation des abonnements Konsent.",
 };
-
-const paidPlans = PLANS.filter((p) => p.amountCents !== null);
 
 /**
  * CGV — vente d'abonnements à distance.
@@ -30,17 +28,19 @@ export default function SalesTermsPage() {
   return (
     <LegalPage
       title="Conditions générales de vente"
-      updatedAt="2026-08-09"
+      updatedAt="2026-12-22"
       intro={
         <>
           <PendingReview />
-          {ALL_FEATURES_FREE ? (
-            <p className="mt-4 rounded-lg border border-line bg-surface p-4 text-ink-2">
-              <strong>{EDITOR.product} est aujourd&apos;hui entièrement gratuit</strong> : aucune
-              offre n&apos;est en vente et aucun paiement n&apos;est demandé. Les conditions
-              ci-dessous ne s&apos;appliqueraient qu&apos;à une éventuelle offre payante future.
-            </p>
-          ) : null}
+          <p className="mt-4 rounded-lg border border-line bg-surface p-4 text-ink-2">
+            <strong>Toutes les fonctionnalités de {EDITOR.product} sont gratuites.</strong> Le seul
+            abonnement en vente est Konsent Pro. Il est vendu par votre compte KAYZEN et régi par les{" "}
+            <a href="https://www.kayzen-lyon.com/cgv-applications" className="text-flame underline underline-offset-2">
+              CGV des applications KAYZEN
+            </a>
+            , que vous acceptez au paiement : prix, résiliation, rétractation et réclamations. Les
+            articles ci-dessous les complètent ; en cas d&apos;écart, les CGV des applications prévalent.
+          </p>
           <p className="mt-4">
             Les présentes conditions régissent la <strong>vente</strong> des abonnements{" "}
             {EDITOR.product}. L&apos;usage du service, y compris gratuit, relève des{" "}
@@ -54,7 +54,7 @@ export default function SalesTermsPage() {
     >
       <Article id="vendeur" number={1} heading="Identité du vendeur">
         <p>
-          {EDITOR.legalName} ({EDITOR.tradeName}), {EDITOR.legalForm}, SIREN {EDITOR.siren},
+          {EDITOR.legalName} ({EDITOR.director}), {EDITOR.legalForm}, SIREN {EDITOR.siren},
           SIRET {EDITOR.siret}, {EDITOR.vatMention}, dont le siège social est situé {EDITOR.street}, {EDITOR.postalCode}{" "}
           {EDITOR.city}.
         </p>
@@ -76,52 +76,15 @@ export default function SalesTermsPage() {
           la franchise en base de TVA ({EDITOR.vatMention}), aucune TVA n&apos;est donc facturée. Les abonnements sont mensuels et sans engagement
           de durée.
         </p>
-        <div className="overflow-x-auto">
-          <table className="w-full border-collapse text-[14px]">
-            <caption className="sr-only">Tarifs des abonnements Konsent</caption>
-            <thead>
-              <tr className="border-b border-line text-left">
-                <th scope="col" className="tech py-2 text-[10px] text-muted">
-                  Offre
-                </th>
-                <th scope="col" className="tech py-2 text-[10px] text-muted">
-                  Prix mensuel net
-                </th>
-                <th scope="col" className="tech py-2 text-[10px] text-muted">
-                  Souscription
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {paidPlans.map((plan) => {
-                const sellable = isSellable(plan.id);
-                return (
-                  <tr key={plan.id} className="border-b border-line">
-                    <th scope="row" className="py-2.5 text-left font-medium text-ink-2">
-                      {plan.name}
-                    </th>
-                    <td className="tabular py-2.5">{(plan.amountCents! / 100).toFixed(2)} €</td>
-                    <td className="py-2.5">
-                      {sellable ? (
-                        "ouverte"
-                      ) : (
-                        <span className="text-warn">
-                          {ALL_FEATURES_FREE
-                            ? "fermée — le service est gratuit"
-                            : "fermée — promesses non encore tenues"}
-                        </span>
-                      )}
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
-        <p className="text-[14px] text-muted">
-          Une offre dont une fonctionnalité annoncée n&apos;est pas encore livrée n&apos;est pas
-          ouverte à la souscription. Le tableau ci-dessus est produit à partir de l&apos;état réel
-          du service, et non d&apos;une page commerciale tenue à part.
+        <p>
+          <strong>Konsent Pro : {KONSENT_PRO.price} par mois.</strong> Il porte la surveillance de{" "}
+          {DOMAIN_QUOTA.agence} à {KONSENT_PRO.domains} domaines par compte, et chaque clé d&apos;API de{" "}
+          {apiQuotaFor("agence").toLocaleString("fr-FR")} à {KONSENT_PRO.apiQuota.toLocaleString("fr-FR")}{" "}
+          appels par période de 30 jours. Rien de ce qui est gratuit n&apos;est réservé aux abonnés.
+        </p>
+        <p>
+          À la fin de l&apos;abonnement, les domaines et leur historique sont conservés ; seuls les{" "}
+          {DOMAIN_QUOTA.agence} premiers domaines inscrits continuent d&apos;être analysés.
         </p>
       </Article>
 
@@ -159,7 +122,7 @@ export default function SalesTermsPage() {
       <Article id="duree" number={5} heading="Durée et résiliation">
         <p>
           L&apos;abonnement est conclu pour un mois, reconduit tacitement par périodes d&apos;un
-          mois. Il peut être résilié à tout moment depuis l&apos;espace client, la résiliation
+          mois. Il peut être résilié à tout moment depuis votre compte KAYZEN, la résiliation
           prenant effet au terme de la période en cours déjà réglée.
         </p>
         <p>
@@ -235,12 +198,6 @@ export default function SalesTermsPage() {
           Conformément à l&apos;article L612-1 du code de la consommation, le client consommateur
           peut recourir gratuitement à un médiateur de la consommation en vue de la résolution
           amiable d&apos;un litige, après avoir tenté de le résoudre directement.
-        </p>
-        <p>
-          Aucune offre payante n&apos;est vendue à ce jour (voir l&apos;introduction de ces
-          conditions). Avant toute ouverture de la vente à des consommateurs, {EDITOR.tradeName}{" "}
-          indiquera ici le médiateur de la consommation auquel l&apos;entreprise adhère, et ces
-          conditions seront republiées.
         </p>
         <p>
           Plateforme européenne de règlement en ligne des litiges :{" "}

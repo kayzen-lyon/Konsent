@@ -137,6 +137,16 @@ export default function PrivacyPage() {
         </p>
       </section>
 
+      <section id="konsent-pro" className="mt-8 scroll-mt-28">
+        <h2 className="text-lg font-semibold text-ink-2">Compte KAYZEN et Konsent Pro</h2>
+        <p className="mt-2 text-[15px] leading-relaxed text-ink-2">
+          Si vous vous connectez avec votre compte KAYZEN ou prenez Konsent Pro, nous enregistrons
+          l&apos;identifiant de ce compte, l&apos;offre et la date de fin du droit, pour appliquer les
+          volumes payés. Aucune donnée de paiement n&apos;arrive sur Konsent. Base légale : exécution du
+          contrat (article 6(1)(b) du RGPD). Ces informations sont effacées avec votre espace Konsent.
+        </p>
+      </section>
+
       <section id="lettre-veille" className="mt-8 scroll-mt-28">
         <h2 className="text-lg font-semibold text-ink-2">Lettre mensuelle de la veille</h2>
         <p className="mt-2 text-[15px] leading-relaxed text-ink-2">
@@ -156,8 +166,8 @@ export default function PrivacyPage() {
           non confirmée, supprimée ensuite par une purge automatique.
         </p>
         <p className="mt-3 text-[15px] leading-relaxed text-ink-2">
-          <strong>Destinataire :</strong> notre prestataire d&apos;acheminement des e-mails
-          (Resend), qui reçoit l&apos;adresse et le contenu de chaque lettre pour la seule
+          <strong>Destinataire :</strong> Cloudflare, notre hébergeur, qui achemine aussi nos
+          e-mails et reçoit l&apos;adresse et le contenu de chaque lettre pour la seule
           finalité de l&apos;envoi. L&apos;adresse est stockée dans la même base que la
           surveillance (Neon, région Francfort).
         </p>

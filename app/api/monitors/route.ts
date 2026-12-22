@@ -5,6 +5,8 @@ import { alertConfirmationEmail, confirmationUrl } from "@/lib/monitoring/confir
 import { DISCLAIMER_SHORT } from "@/lib/disclaimer";
 import { SESSION_COOKIE, getAccounts } from "@/lib/accounts";
 import { canAddDomain, domainQuotaFor } from "@/lib/agency/tenancy";
+import { proStatus } from "@/lib/pro";
+import { KONSENT_PRO } from "@/lib/billing/plans";
 import { withApiAuth } from "@/lib/api/auth";
 import { normalizeTarget, ScanError } from "@/lib/engine/scan";
 import {
@@ -227,10 +229,11 @@ async function handlePOST(request: Request) {
       // connaît un courriel le moyen de peupler le portefeuille d'autrui.
       if (owner) {
         const mine = await storage.domainsForAccounts([owner.actor.id]);
-        if (!canAddDomain(owner.actor, mine)) {
+        const actor = { ...owner.actor, pro: (await proStatus(owner.actor.id)).active };
+        if (!canAddDomain(actor, mine)) {
           return Response.json(
             {
-              error: `Votre offre couvre ${domainQuotaFor(owner.actor)} domaine(s), et ils sont utilisés.`,
+              error: `Votre offre couvre ${domainQuotaFor(actor)} domaine(s), et ils sont utilisés.${actor.pro ? "" : ` Konsent Pro en couvre ${KONSENT_PRO.domains} : voir votre espace.`}`,
               disclaimer: DISCLAIMER_SHORT,
             },
             { status: 409 },

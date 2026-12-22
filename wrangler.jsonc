@@ -16,7 +16,13 @@
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
   "keep_vars": true,
   "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
-  "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "konsent" }],
+  "services": [
+    { "binding": "WORKER_SELF_REFERENCE", "service": "konsent" },
+    // Droit Konsent Pro, lu de Worker à Worker (lib/pro) : ni adresse publique, ni jeton.
+    { "binding": "COMPTE", "service": "kayzen-compte", "entrypoint": "Droits" }
+  ],
+  // Alertes, bulletins et liens de connexion (lib/email) : envoi Cloudflare, sans clé.
+  "send_email": [{ "name": "EMAIL", "allowed_sender_addresses": ["konsent@kayzen-lyon.com"] }],
   "triggers": {
     // Surveillance horaire par petits lots ; bulletin le lundi matin (heures UTC).
     "crons": ["23 * * * *", "41 6 * * 1"]

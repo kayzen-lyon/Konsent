@@ -7,7 +7,9 @@ import { PortfolioForm } from "@/components/PortfolioForm";
 import { SubAccounts } from "@/components/SubAccounts";
 import { Disclaimer } from "@/components/primitives";
 import { SESSION_COOKIE, getAccounts } from "@/lib/accounts";
-import { DOMAIN_QUOTA, SUB_ACCOUNT_QUOTA, isAgency, visibleAccountIds } from "@/lib/agency/tenancy";
+import { proStatus } from "@/lib/pro";
+import { effectivePlan } from "@/lib/billing/plans";
+import { SUB_ACCOUNT_QUOTA, domainQuotaFor, isAgency, visibleAccountIds } from "@/lib/agency/tenancy";
 import { getStorage } from "@/lib/storage";
 import { gradeColor } from "@/lib/risk/score";
 import {
@@ -250,13 +252,13 @@ async function AgencyPanel() {
   return (
     <section className="mb-10 space-y-5">
       <SubAccounts
-        quota={SUB_ACCOUNT_QUOTA[account.plan]}
+        quota={SUB_ACCOUNT_QUOTA[effectivePlan(account.plan)]}
         initial={children.map((c) => ({ id: c.id, email: c.email, createdAt: c.createdAt }))}
       />
       <OwnedDomains
         domains={domains}
         owners={owners}
-        quota={DOMAIN_QUOTA[account.plan]}
+        quota={domainQuotaFor({ ...actor, pro: (await proStatus(account.id)).active })}
         emptyHint="Aucun domaine rattaché. Un domaine devient vôtre lorsqu'il est inscrit à la surveillance depuis une session connectée ; ceux de vos clients apparaissent ici avec leur nom."
       />
       {domains.length > 0 ? (
@@ -337,7 +339,7 @@ export default async function AgencyPage({
                 },
                 {
                   t: "Gratuit, donc revendable",
-                  d: "L'espace agence est gratuit et couvre 25 domaines. Vous facturez vos clients comme vous l'entendez : Konsent ne prélève rien.",
+                  d: "L'espace agence est gratuit et couvre 25 domaines par compte (100 avec Konsent Pro). Vous facturez vos clients comme vous l'entendez : Konsent ne prélève rien.",
                 },
                 {
                   t: "Devis à votre grille",

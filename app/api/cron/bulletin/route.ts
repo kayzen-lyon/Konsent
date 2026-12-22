@@ -44,7 +44,7 @@ export async function GET(request: Request) {
   if (!emailConfigured()) {
     return Response.json({
       skipped: true,
-      reason: "Envoi d'e-mails non configuré (RESEND_API_KEY, KONSENT_MAIL_FROM).",
+      reason: "Envoi d'e-mails non configuré (liaison EMAIL, ou RESEND_API_KEY et KONSENT_MAIL_FROM).",
       disclaimer: DISCLAIMER_SHORT,
     });
   }

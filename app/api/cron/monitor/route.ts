@@ -11,6 +11,7 @@ import { deliverWebhook, type WebhookAlert } from "@/lib/webhooks";
 import { dbConfigured } from "@/lib/db";
 import { siteOrigin } from "@/lib/security/origin";
 import { purgeUnconfirmedSubscribers, sendMonthlyDigest } from "@/lib/newsletter";
+import { refreshProLinks } from "@/lib/pro";
 import { purgeExpiredSharedReports } from "@/lib/report/shared";
 
 export const dynamic = "force-dynamic";
@@ -22,14 +23,14 @@ export const maxDuration = 300;
  * Le cron Cloudflare passe toutes les heures (`wrangler.jsonc`) : de petits
  * lots fréquents plutôt qu'un gros lot quotidien. Une analyse est surtout de
  * l'attente réseau (non décomptée du temps CPU), mais l'évaluation du HTML et
- * l'initialisation de Next en consomment ; cinq domaines par passage restent
- * très en deçà des 30 s de CPU d'une invocation Workers Paid, et 120 analyses
- * par jour couvrent la capacité annoncée. `KONSENT_CRON_BATCH` l'ajuste
+ * l'initialisation de Next en consomment ; douze domaines par passage restent
+ * en deçà des 30 s de CPU d'une invocation Workers Paid, et 288 analyses par
+ * jour couvrent la capacité annoncée, Konsent Pro compris. `KONSENT_CRON_BATCH` l'ajuste
  * (1 à 25) sans redéploiement de code.
  */
 function batchSize(): number {
   const raw = Number.parseInt(process.env["KONSENT_CRON_BATCH"] ?? "", 10);
-  return Number.isFinite(raw) && raw >= 1 && raw <= 25 ? raw : 5;
+  return Number.isFinite(raw) && raw >= 1 && raw <= 25 ? raw : 12;
 }
 
 /**
@@ -88,7 +89,11 @@ export async function GET(request: Request) {
   const purgedSharedReports = dbConfigured()
     ? await purgeExpiredSharedReports().catch(() => 0)
     : 0;
-  const extra = { newsletter, purgedUnconfirmedSubscribers, purgedSharedReports };
+  const refreshedPro = await refreshProLinks().catch((error: unknown) => {
+    console.error("Droits Konsent Pro non relus.", error);
+    return 0;
+  });
+  const extra = { newsletter, purgedUnconfirmedSubscribers, purgedSharedReports, refreshedPro };
 
   const storage = getStorage();
   if (!storage.available) {

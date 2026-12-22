@@ -58,7 +58,7 @@ en silence :
 |---|---|---|
 | Protocole en trois phases | `KONSENT_WORKER_URL`, `KONSENT_WORKER_SECRET` | 48 règles décidées au lieu de 75 au plus, et le rapport le dit |
 | Surveillance planifiée, comptes, sous-comptes agence | `DATABASE_URL` (Neon) ; `CRON_SECRET` seulement pour un déclenchement manuel | Analyse sans trace, comptes et portefeuille persistant désactivés |
-| Alertes, bulletin du lundi, liens de connexion | `RESEND_API_KEY`, `KONSENT_MAIL_FROM` | Aucun message ne part |
+| Alertes, bulletin du lundi, liens de connexion | liaison Cloudflare `EMAIL`, ou `RESEND_API_KEY` et `KONSENT_MAIL_FROM` | Aucun message ne part |
 | Souscription en ligne | `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `STRIPE_PRICE_*` | Paiement fermé |
 
 Voir [`.env.example`](.env.example). Aucune clé n'entre dans le dépôt.
@@ -366,8 +366,10 @@ droit habilité.
 
 ## Gratuité et licence
 
-Konsent est **entièrement gratuit** : toutes les fonctionnalités, pour tous,
-sans abonnement. L'interrupteur `ALL_FEATURES_FREE` de
+Toutes les fonctionnalités de Konsent sont **gratuites**, pour tous. Un seul
+abonnement, facultatif, ajoute du volume : **Konsent Pro** (4,99 €/mois, vendu par
+le compte KAYZEN) porte la surveillance à 100 domaines et chaque clé d'API à
+40 000 appels par 30 jours ; voir [`lib/pro`](lib/pro/index.ts). L'interrupteur `ALL_FEATURES_FREE` de
 [`lib/billing/plans.ts`](lib/billing/plans.ts) donne à chaque compte les
 droits de l'offre la plus complète et ferme le paiement en ligne ; les grilles
 payantes restent écrites et testées si l'éditeur voulait y revenir.

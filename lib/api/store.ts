@@ -1,5 +1,7 @@
 import type { ApiKeyRecord } from "./keys";
 import type { Scope } from "./registry";
+import { KONSENT_PRO } from "../billing/plans";
+import { GRACE_DAYS, ensureLinkTable } from "../pro";
 import { dbConfigured, getSql, iso, isoOrNull, type Sql } from "../db";
 
 /**
@@ -87,11 +89,17 @@ let ensured: Promise<void> | null = null;
 export function ensureKeyTables(sql: Sql): Promise<void> {
   ensured ??= (async () => {
     for (const statement of KEY_TABLES_DDL) await sql.query(statement);
+    await ensureLinkTable(sql);
   })().catch((error: unknown) => {
     ensured = null;
     console.error("Tables des clés d'API non créées.", error);
   });
   return ensured;
+}
+
+/** Le quota écrit à la création est un plancher : Konsent Pro le relève tant que le droit court. */
+export function effectiveQuota(stored: number, pro: boolean): number {
+  return pro ? Math.max(stored, KONSENT_PRO.apiQuota) : stored;
 }
 
 function toRecord(row: Record<string, unknown>): ApiKeyRecord {
@@ -102,7 +110,7 @@ function toRecord(row: Record<string, unknown>): ApiKeyRecord {
     hint: String(row["hint"] ?? ""),
     fingerprint: String(row["fingerprint"]),
     scopes: (row["scopes"] as Scope[] | null) ?? [],
-    monthlyQuota: Number(row["monthly_quota"] ?? 0),
+    monthlyQuota: effectiveQuota(Number(row["monthly_quota"] ?? 0), row["pro"] === true),
     createdAt: iso(row["created_at"]),
     lastUsedAt: isoOrNull(row["last_used_at"]),
     revokedAt: isoOrNull(row["revoked_at"]),
@@ -116,7 +124,10 @@ class PostgresApiKeyStore implements ApiKeyStore {
 
   async findByFingerprint(fingerprint: string): Promise<ApiKeyRecord | null> {
     await ensureKeyTables(this.sql);
-    const rows = await this.sql`select * from api_keys where fingerprint = ${fingerprint} limit 1`;
+    const rows = await this.sql`
+      select k.*, l.pro_until > now() - make_interval(days => ${GRACE_DAYS}::int) as pro
+      from api_keys k left join kayzen_links l on l.account_id = k.org_id
+      where k.fingerprint = ${fingerprint} limit 1`;
     return rows[0] ? toRecord(rows[0]) : null;
   }
 
@@ -129,12 +140,12 @@ class PostgresApiKeyStore implements ApiKeyStore {
     monthlyQuota: number;
   }): Promise<ApiKeyRecord> {
     await ensureKeyTables(this.sql);
-    const rows = await this.sql`
+    await this.sql`
       insert into api_keys (org_id, label, hint, fingerprint, scopes, monthly_quota)
       values (${input.orgId}, ${input.label}, ${input.hint}, ${input.fingerprint},
-              ${[...input.scopes]}::text[], ${input.monthlyQuota})
-      returning *`;
-    return toRecord(rows[0]!);
+              ${[...input.scopes]}::text[], ${input.monthlyQuota})`;
+    // Relue plutôt que renvoyée telle quelle : le quota affiché est le quota appliqué.
+    return (await this.findByFingerprint(input.fingerprint))!;
   }
 
   async revoke(id: string): Promise<void> {
@@ -171,7 +182,9 @@ class PostgresApiKeyStore implements ApiKeyStore {
   async listForOrg(orgId: string): Promise<readonly ApiKeyRecord[]> {
     await ensureKeyTables(this.sql);
     const rows = await this.sql`
-      select * from api_keys where org_id = ${orgId} order by created_at desc limit 100`;
+      select k.*, l.pro_until > now() - make_interval(days => ${GRACE_DAYS}::int) as pro
+      from api_keys k left join kayzen_links l on l.account_id = k.org_id
+      where k.org_id = ${orgId} order by k.created_at desc limit 100`;
     return rows.map(toRecord);
   }
 

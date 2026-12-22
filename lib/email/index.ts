@@ -18,7 +18,27 @@
  *    est pire que pas d'alerte du tout : elle donne une fausse assurance.
  */
 
+import { binding } from "../cloudflare";
+import { EDITOR } from "../disclaimer";
+
 const ENDPOINT = "https://api.resend.com/emails";
+
+/**
+ * Envoi par Cloudflare (liaison `EMAIL` de `wrangler.jsonc`) : ni clé, ni prestataire de plus que
+ * l'hébergeur. Resend reste possible pour qui héberge Konsent ailleurs.
+ */
+export const MAIL_FROM = "konsent@kayzen-lyon.com";
+
+interface EmailBinding {
+  send(message: {
+    from: { email: string; name: string };
+    to: string;
+    subject: string;
+    text: string;
+    replyTo: string;
+    headers?: Record<string, string>;
+  }): Promise<{ messageId?: string }>;
+}
 
 export interface SendResult {
   sent: boolean;
@@ -28,7 +48,11 @@ export interface SendResult {
 }
 
 export function emailConfigured(): boolean {
-  return Boolean(process.env["RESEND_API_KEY"] && process.env["KONSENT_MAIL_FROM"]);
+  if (process.env["RESEND_API_KEY"] && process.env["KONSENT_MAIL_FROM"]) return true;
+  // Pages construites à l'avance : la liaison n'existe qu'à l'exécution. Sa déclaration dans
+  // `wrangler.jsonc` est contrôlée par `scripts/test-pro.mjs`.
+  if (process.env["NEXT_PHASE"] === "phase-production-build") return true;
+  return binding<EmailBinding>("EMAIL") !== null;
 }
 
 export interface EmailMessage {
@@ -46,15 +70,35 @@ export interface EmailMessage {
 }
 
 export async function sendEmail(message: EmailMessage): Promise<SendResult> {
+  if (!isPlausibleAddress(message.to)) {
+    return { sent: false, reason: "adresse destinataire invalide" };
+  }
+
+  const cloudflare = binding<EmailBinding>("EMAIL");
+  if (cloudflare) {
+    try {
+      const sent = await cloudflare.send({
+        from: { email: MAIL_FROM, name: "Konsent" },
+        to: message.to,
+        subject: message.subject,
+        text: message.text,
+        // Les messages invitent à répondre : la réponse doit arriver dans une boîte relevée.
+        replyTo: message.replyTo ?? EDITOR.email,
+        ...(message.headers ? { headers: message.headers } : {}),
+      });
+      return { sent: true, ...(sent?.messageId ? { providerId: sent.messageId } : {}) };
+    } catch (error) {
+      // Le message d'erreur peut citer l'adresse : seul le code est gardé.
+      const code = (error as { code?: unknown } | null)?.code;
+      return { sent: false, reason: `refus de l'envoi Cloudflare (${typeof code === "string" ? code : "sans code"})` };
+    }
+  }
+
   const apiKey = process.env["RESEND_API_KEY"];
   const from = process.env["KONSENT_MAIL_FROM"];
 
   if (!apiKey || !from) {
     return { sent: false, reason: "expéditeur non configuré sur cette instance" };
-  }
-
-  if (!isPlausibleAddress(message.to)) {
-    return { sent: false, reason: "adresse destinataire invalide" };
   }
 
   try {
@@ -145,7 +189,7 @@ export function alertEmail(input: {
       `Pour ne plus recevoir ces alertes, retirez le domaine de la surveillance`,
       `depuis votre espace, ou répondez à ce message.`,
       ``,
-      `Konsent — KAYZEN (Tarek BELHADJ EI)`,
+      `Konsent — KAYZEN EI`,
     ].join("\n"),
   };
 }
@@ -169,7 +213,7 @@ export function magicLinkEmail(input: {
       `Si vous n'avez pas demandé à vous connecter, ignorez ce message : personne`,
       `ne peut accéder à votre espace sans ce lien.`,
       ``,
-      `Konsent — KAYZEN (Tarek BELHADJ EI)`,
+      `Konsent — KAYZEN EI`,
     ].join("\n"),
   };
 }
@@ -191,7 +235,7 @@ export function newsletterConfirmEmail(input: { url: string; expiresDays: number
       ``,
       `Si vous n'êtes pas à l'origine de cette demande, ignorez ce message.`,
       ``,
-      `Konsent — KAYZEN (Tarek BELHADJ EI)`,
+      `Konsent — KAYZEN EI`,
     ].join("\n"),
   };
 }
@@ -228,7 +272,7 @@ export function newsletterDigestEmail(input: {
       `Vous recevez cette lettre parce que vous vous y êtes inscrit et l'avez confirmé.`,
       `Pour vous désabonner (l'adresse est alors effacée) : ${input.unsubscribeUrl}`,
       ``,
-      `Konsent — KAYZEN (Tarek BELHADJ EI)`,
+      `Konsent — KAYZEN EI`,
     ].join("\n"),
   };
 }
@@ -269,7 +313,7 @@ export function reportEmail(input: {
       `écarts, il ne qualifie pas une infraction : seule la CNIL ou un juge peut le`,
       `faire.`,
       ``,
-      `Konsent — KAYZEN (Tarek BELHADJ EI)`,
+      `Konsent — KAYZEN EI`,
     ].join("\n"),
   };
 }
@@ -313,7 +357,7 @@ export function refusalAlertEmail(input: {
       `Pour ne plus recevoir ces alertes, retirez le domaine de la surveillance`,
       `depuis votre espace, ou répondez à ce message.`,
       ``,
-      `Konsent — KAYZEN (Tarek BELHADJ EI)`,
+      `Konsent — KAYZEN EI`,
     ].join("\n"),
   };
 }
@@ -345,7 +389,7 @@ export function weeklyBulletinEmail(input: {
       `adresse. Pour ne plus le recevoir, retirez le domaine de la surveillance depuis`,
       `votre espace, ou répondez à ce message.`,
       ``,
-      `Konsent — KAYZEN (Tarek BELHADJ EI)`,
+      `Konsent — KAYZEN EI`,
     ].join("\n"),
   };
 }
