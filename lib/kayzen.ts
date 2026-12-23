@@ -28,7 +28,7 @@ export type Offre = {
 }
 
 /** Texte de KAYZEN Pro, identique au catalogue offres.json du compte KAYZEN. */
-export const ACCES_KAYZEN_PRO = 'Nexus Pro, Konforme Pro et Kortex avec des analyses illimitées ; Square Pro et LinkUp Pro inclus dès leur ouverture'
+export const ACCES_KAYZEN_PRO = 'Nexus Pro, Konforme Pro et Kortex avec des analyses illimitées ; Konsent Pro et Square Pro compris ; LinkUp Pro inclus dès son ouverture'
 
 /** Catalogue de secours, identique à https://compte.kayzen-lyon.com/offres.json (utilisé tant que le compte ne répond pas). */
 export const OFFRES_SECOURS: Offre[] = [

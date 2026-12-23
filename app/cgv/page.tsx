@@ -200,15 +200,16 @@ export default function SalesTermsPage() {
           amiable d&apos;un litige, après avoir tenté de le résoudre directement.
         </p>
         <p>
-          Plateforme européenne de règlement en ligne des litiges :{" "}
+          Médiateur : Société de Médiation Professionnelle (SMP), Alteritae, 5 rue Salvaing, 12000 Rodez,{" "}
           <a
-            href="https://ec.europa.eu/consumers/odr"
+            href="https://www.mediateur-consommation-smp.fr"
             className="text-flame hover:underline"
             rel="noopener noreferrer"
             target="_blank"
           >
-            ec.europa.eu/consumers/odr
+            www.mediateur-consommation-smp.fr
           </a>
+          .
         </p>
       </Article>
 

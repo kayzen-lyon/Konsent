@@ -129,7 +129,7 @@ export default function PricingPage() {
           <span className="tabular text-3xl font-semibold">{KONSENT_PRO.price}</span> par mois
         </p>
         <p className="mt-3 max-w-2xl text-[15px] leading-relaxed text-muted">
-          Tout ce qui est gratuit le reste. L&apos;abonnement augmente deux volumes, et rien d&apos;autre.
+          L&apos;analyse et les outils sont gratuits. L&apos;abonnement augmente deux volumes, et rien d&apos;autre.
         </p>
         <div className="mt-4 overflow-x-auto">
           <table className="w-full max-w-2xl text-left text-sm text-ink-2">
