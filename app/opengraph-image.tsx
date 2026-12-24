@@ -38,10 +38,10 @@ export default function OpenGraphImage() {
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 40 }}>
           <div style={{ display: "flex", flexDirection: "column", gap: 22, maxWidth: 720 }}>
             <div style={{ fontSize: 58, fontWeight: 800, lineHeight: 1.08, letterSpacing: -2 }}>
-              Votre bandeau gère le consentement.
+              Le test RGPD qui repère
             </div>
             <div style={{ fontSize: 58, fontWeight: 800, lineHeight: 1.08, letterSpacing: -2, color: "#ffb399" }}>
-              Il ne vérifie pas ce qui passe derrière.
+              les cookies et traceurs de votre site
             </div>
           </div>
           {/* eslint-disable-next-line @next/next/no-img-element */}
