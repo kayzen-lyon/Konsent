@@ -152,7 +152,7 @@ export default function HomePage() {
           Le visiteur répond lui-même à un bandeau et voit ce qui part
           malgré sa réponse ; le formulaire d'audit reste au-dessus. */}
       <HeroCelestial
-        title="Le test RGPD qui repère les cookies et traceurs de votre site"
+        title="Konsent, le test RGPD qui repère les cookies et traceurs de votre site"
         subtitle="Ce qui se dépose avant la réponse de vos visiteurs, ce qui continue après leur refus, et qui reçoit leurs données. Constats factuels, références à l'appui."
         action={
           <>
