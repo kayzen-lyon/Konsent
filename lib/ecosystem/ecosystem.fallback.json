@@ -7,6 +7,24 @@
   },
   "applications": [
     {
+      "id": "email",
+      "nom": "Em@il by KAYZEN",
+      "url": "https://email.kayzen-lyon.com/",
+      "categorie": "Cybersécurité",
+      "resume": "Logiciel de messagerie pour Windows qui contrôle chaque message sur l'ordinateur : usurpation d'expéditeur, liens piégés, pièces jointes dangereuses, avec l'explication en clair. Pour les boîtes accessibles en IMAP, messages chiffrés sur le disque, aucun serveur KAYZEN intermédiaire. Version de test, accès sur demande.",
+      "statut": "beta",
+      "liens_utiles": ["sesame", "security", "eclair"]
+    },
+    {
+      "id": "uptosell",
+      "nom": "UptoSell by KAYZEN",
+      "url": "https://uptosell.kayzen-lyon.com/",
+      "categorie": "Gestion d'entreprise",
+      "resume": "Outil de prospection B2B : repère les entreprises à partir du registre officiel français, relève 28 signaux sur leur site public avec preuve et date, identifie les dirigeants et prépare e-mails, rappels LinkedIn et appels. Chaque message est validé par une personne avant l'envoi. Refus définitif, source de l'adresse indiquée, aucun traceur d'ouverture. Accès sur invitation.",
+      "statut": "beta",
+      "liens_utiles": ["nexus", "konsent"]
+    },
+    {
       "id": "studio-ai",
       "nom": "Studio AI",
       "url": "https://studio-ai.kayzen-lyon.com/",

@@ -51,8 +51,10 @@ export interface GroupApp {
 
 const withRef = (url: string): string => `${url}?ref=${REF}`;
 
-/** Les six applications phares, dans l'ordre de www (pied de page). */
+/** Les huit applications phares, dans l'ordre de www (pied de page). */
 export const FEATURED_APPS: readonly GroupApp[] = [
+  { id: "email", name: "Em@il by KAYZEN", href: withRef("https://email.kayzen-lyon.com/"), thumb: "/apps/email.webp", blurb: "Messagerie sécurisée pour Windows, version de test" },
+  { id: "uptosell", name: "UptoSell", href: withRef("https://uptosell.kayzen-lyon.com/"), thumb: "/apps/uptosell.webp", blurb: "Prospection B2B, chaque message validé" },
   { id: "juris", name: "JURIS LIMEN", href: withRef("https://juris.kayzen-lyon.com/"), thumb: "/apps/juris.webp", blurb: "Assistant juridique" },
   { id: "crm", name: "KAYZEN CRM", href: withRef("https://crm.kayzen-lyon.com/"), thumb: "/apps/crm.webp", blurb: "Relation client installée par KAYZEN" },
   { id: "inbox", name: "KAYZEN Inbox", href: withRef("https://www.kayzen-lyon.com/portfolio/kayzen-inbox"), thumb: "/apps/inbox.webp", blurb: "Tri de boîte mail, en développement" },
