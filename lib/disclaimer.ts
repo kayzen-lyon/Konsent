@@ -37,7 +37,7 @@ export const EDITOR = {
   legalName: "KAYZEN EI",
   tradeName: "KAYZEN",
   legalForm: "Entreprise individuelle (micro-entreprise)",
-  director: "Tarek BELHADJ",
+  director: "M. BELHADJ",
   siren: "493 857 262",
   siret: "493 857 262 00098",
   apeCode: "62.01Z",
@@ -49,9 +49,9 @@ export const EDITOR = {
   postalCode: "69009",
   city: "Lyon",
   country: "France",
-  premises: "6 rue de Bourgogne, 69009 Lyon",
-  /** Rue des locaux (contact, carte, itinéraire) : le siège ne sert qu'aux documents juridiques. */
-  premisesStreet: "6 rue de Bourgogne",
+  premises: "6 rue Pierre Termier, 69009 Lyon",
+  /** Rue affichée sur les pages contact et dans la vCard. */
+  premisesStreet: "6 rue Pierre Termier",
   phone: "+33 4 87 77 68 61",
   /** Format E.164, pour les liens `tel:` et la fiche vCard. */
   phoneE164: "+33487776861",

@@ -54,7 +54,7 @@ export default function SalesTermsPage() {
     >
       <Article id="vendeur" number={1} heading="Identité du vendeur">
         <p>
-          {EDITOR.legalName} ({EDITOR.director}), {EDITOR.legalForm}, SIREN {EDITOR.siren},
+          {EDITOR.legalName}, {EDITOR.legalForm}, SIREN {EDITOR.siren},
           SIRET {EDITOR.siret}, {EDITOR.vatMention}, dont le siège social est situé {EDITOR.street}, {EDITOR.postalCode}{" "}
           {EDITOR.city}.
         </p>

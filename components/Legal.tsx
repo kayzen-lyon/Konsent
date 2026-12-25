@@ -111,7 +111,6 @@ export function EditorIdentity() {
         ["Code APE", EDITOR.apeCode],
         ["TVA", EDITOR.vatMention],
         ["Siège social", `${EDITOR.street}, ${EDITOR.postalCode} ${EDITOR.city}, ${EDITOR.country}`],
-        ["Locaux", `${EDITOR.premises}, ${EDITOR.country}`],
       ].map(([label, value]) => (
         <div key={label} className="contents">
           <dt className="tech text-[10px] text-muted sm:pt-1">{label}</dt>
