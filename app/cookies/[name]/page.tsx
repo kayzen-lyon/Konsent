@@ -14,6 +14,7 @@ import {
 import { SeeAlso } from "@/components/SeeAlso";
 import { relatedForCookie } from "@/lib/seo/related";
 import { createAutolinker } from "@/lib/seo/autolink";
+import { getGuide } from "@/lib/seo/guides";
 
 export function generateStaticParams() {
   return COOKIES.map((c) => ({ name: c.slug }));
@@ -43,6 +44,7 @@ export default async function CookiePage({ params }: { params: Promise<{ name: s
   if (!cookie) notFound();
 
   const vendor = vendorOf(cookie);
+  const guide = vendor ? getGuide(`bloquer-${vendor.slug}`) : undefined;
   const autolink = createAutolinker();
   const tooLong = exceedsRecommendedLifetime(cookie);
   const siblings = COOKIES.filter(
@@ -162,12 +164,15 @@ export default async function CookiePage({ params }: { params: Promise<{ name: s
             >
               Fiche complète du service
             </Link>
-            <Link
-              href={`/guides/bloquer-${vendor.slug}`}
-              className="tech rounded border border-line px-4 py-2 text-[10px] text-ink-2 transition hover:border-flame hover:text-flame"
-            >
-              Comment le bloquer avant consentement
-            </Link>
+            {/* Pas de guide de blocage pour les plateformes de consentement. */}
+            {guide ? (
+              <Link
+                href={`/guides/${guide.slug}`}
+                className="tech rounded border border-line px-4 py-2 text-[10px] text-ink-2 transition hover:border-flame hover:text-flame"
+              >
+                Comment le bloquer avant consentement
+              </Link>
+            ) : null}
           </div>
         </section>
       ) : null}
@@ -194,7 +199,8 @@ export default async function CookiePage({ params }: { params: Promise<{ name: s
 
       <SeeAlso
         links={relatedForCookie(cookie, [
-          ...(vendor ? [`/traceurs/${vendor.slug}`, `/guides/bloquer-${vendor.slug}`] : []),
+          ...(vendor ? [`/traceurs/${vendor.slug}`] : []),
+          ...(guide ? [`/guides/${guide.slug}`] : []),
           ...siblings.map((s) => `/cookies/${s.slug}`),
         ])}
       />
