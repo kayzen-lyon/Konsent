@@ -133,6 +133,15 @@
       "liens_utiles": []
     },
     {
+      "id": "zip",
+      "nom": "K. Zip",
+      "url": "https://zip.kayzen-lyon.com/",
+      "categorie": "Outils PC",
+      "resume": "Archiveur gratuit et libre (licence MIT) pour Windows, macOS, Linux, Android et le navigateur : 23 formats ouverts, 15 créés, chiffrement AES-256. Chaque archive est contrôlée avant extraction et l'antivirus de l'appareil est consulté. Sans compte, publicité ni mesure d'usage. Première version, pas encore signée ; un résultat sain n'est pas une garantie.",
+      "statut": "disponible",
+      "liens_utiles": ["shield", "erase", "docusur"]
+    },
+    {
       "id": "sesame",
       "nom": "Sésame",
       "url": "https://sesame.kayzen-lyon.com/",

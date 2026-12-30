@@ -144,7 +144,7 @@ export function Footer() {
                 <ArrowRight className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-0.5" />
               </a>
             </div>
-            <ul className="mt-5 grid list-none grid-cols-2 gap-3 p-0 sm:grid-cols-4 xl:grid-cols-8">
+            <ul className="mt-5 grid list-none grid-cols-2 gap-3 p-0 sm:grid-cols-4 xl:grid-cols-9">
               {FEATURED_APPS.map((app) => (
                 <li key={app.id}>
                   <a

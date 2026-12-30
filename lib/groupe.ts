@@ -51,7 +51,7 @@ export interface GroupApp {
 
 const withRef = (url: string): string => `${url}?ref=${REF}`;
 
-/** Les huit applications phares, dans l'ordre de www (pied de page). */
+/** Les neuf applications phares (pied de page et méga-menu). */
 export const FEATURED_APPS: readonly GroupApp[] = [
   { id: "email", name: "Em@il by KAYZEN", href: withRef("https://email.kayzen-lyon.com/"), thumb: "/apps/email.webp", blurb: "Messagerie sécurisée pour Windows, version de test" },
   { id: "uptosell", name: "UptoSell", href: withRef("https://uptosell.kayzen-lyon.com/"), thumb: "/apps/uptosell.webp", blurb: "Prospection B2B, chaque message validé" },
@@ -59,6 +59,7 @@ export const FEATURED_APPS: readonly GroupApp[] = [
   { id: "crm", name: "KAYZEN CRM", href: withRef("https://crm.kayzen-lyon.com/"), thumb: "/apps/crm.webp", blurb: "Relation client installée par KAYZEN" },
   { id: "inbox", name: "KAYZEN Inbox", href: withRef("https://www.kayzen-lyon.com/portfolio/kayzen-inbox"), thumb: "/apps/inbox.webp", blurb: "Tri de boîte mail, en développement" },
   { id: "kleaner", name: "Kleaner by KAYZEN", href: withRef("https://kleaner.kayzen-lyon.com/"), thumb: "/apps/kleaner.webp", blurb: "Nettoyage de l’ordinateur" },
+  { id: "zip", name: "K. Zip", href: withRef("https://zip.kayzen-lyon.com/"), thumb: "/apps/zip.webp", blurb: "Compresser, extraire et analyser ses archives" },
   { id: "kayz", name: "KAYZ", href: withRef("https://assistant.kayzen-lyon.com/"), thumb: "/apps/kayz.webp", blurb: "Assistant IA, chat et voix" },
   { id: "kloud", name: "Kayzen Kloud", href: withRef("https://kloud.kayzen-lyon.com/"), thumb: "/apps/kloud.webp", blurb: "Votre compte Telegram en lecteur Windows" },
 ];
