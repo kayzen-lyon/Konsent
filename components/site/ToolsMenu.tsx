@@ -192,7 +192,7 @@ export function ToolsMenu({ active }: { active: boolean }) {
         aria-expanded={open}
         aria-controls={panelId}
         onClick={() => setOpen((v) => !v)}
-        className={`font-display flex min-h-11 items-center gap-1 whitespace-nowrap border-b-2 px-2.5 text-sm font-semibold transition-colors ${
+        className={`font-display flex min-h-11 items-center gap-1 whitespace-nowrap border-b-2 px-2 min-[1440px]:px-2.5 text-sm font-semibold transition-colors ${
           active ? "border-flame text-flame" : "border-transparent text-ink-2 hover:text-flame"
         }`}
       >

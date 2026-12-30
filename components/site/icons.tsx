@@ -35,6 +35,12 @@ export const Moon = (p: P) => (
     <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
   </Svg>
 );
+export const User = (p: P) => (
+  <Svg {...p}>
+    <circle cx="12" cy="8" r="4" />
+    <path d="M4 21a8 8 0 0 1 16 0" />
+  </Svg>
+);
 export const Monitor = (p: P) => (
   <Svg {...p}>
     <rect x="2" y="3" width="20" height="14" rx="2" />

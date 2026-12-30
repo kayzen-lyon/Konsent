@@ -7,14 +7,14 @@ import { ContactCard } from "@/components/ContactCard";
 import { CommandPalette } from "./CommandPalette";
 import { ToolsMenu } from "./ToolsMenu";
 import { Logo } from "@/components/Logo";
-import { ArrowRight, ChevronDown, Close, Menu, Moon, Sun } from "./icons";
+import { ArrowRight, ChevronDown, Close, Menu, Moon, Sun, User } from "./icons";
 import { applyTheme } from "./theme";
 import { TopBanner } from "./chrome/TopBanner";
 import { MegaMenu } from "./chrome/MegaMenu";
 import { MobileMenu, NAV } from "./chrome/MobileMenu";
 import { LanguageSwitcher } from "./chrome/LanguageSwitcher";
 
-const NAV_ITEM = "font-display flex min-h-11 items-center whitespace-nowrap border-b-2 px-2.5 text-sm font-semibold transition-colors";
+const NAV_ITEM = "font-display flex min-h-11 items-center whitespace-nowrap border-b-2 px-2 min-[1440px]:px-2.5 text-sm font-semibold transition-colors";
 const ICON_BUTTON =
   "flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-muted transition-colors duration-150 hover:bg-surface-high hover:text-ink-2";
 
@@ -178,7 +178,7 @@ export function Header() {
         onBlur={onHeaderBlur}
       >
         <div
-          className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8"
+          className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8 xl:gap-2 min-[1440px]:max-w-[1400px] min-[1536px]:max-w-[1500px]"
           style={{ height: "var(--header-h)" }}
         >
           <Link href="/" className="relative z-50 flex shrink-0 items-center gap-2.5 rounded-lg" onClick={closeAll}>
@@ -263,10 +263,12 @@ export function Header() {
             <div className="ml-1 hidden items-center gap-2 sm:flex">
               <Link
                 href="/connexion"
-                title="Facultatif : surveillance, alertes et historique de vos sites"
-                className="font-display hidden min-h-11 items-center whitespace-nowrap rounded-full px-3 text-sm font-semibold text-ink-2 transition-colors hover:text-flame min-[1440px]:flex"
+                title="Mon espace (facultatif) : surveillance, alertes et historique de vos sites"
+                className="font-display hidden h-11 w-11 shrink-0 items-center justify-center whitespace-nowrap rounded-full text-sm font-semibold text-ink-2 transition-colors hover:text-flame xl:flex min-[1440px]:w-auto min-[1440px]:px-3"
               >
-                Mon espace
+                {/* De 1280 à 1439 px, la place manque pour le texte : l'icône le remplace. */}
+                <User className="h-[18px] w-[18px] min-[1440px]:hidden" />
+                <span className="sr-only min-[1440px]:not-sr-only">Mon espace</span>
               </Link>
               <Link
                 href="/#scan"
