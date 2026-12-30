@@ -245,16 +245,14 @@ export function CommandPalette() {
         aria-haspopup="dialog"
         aria-expanded={open}
         aria-keyshortcuts="Control+K Meta+K"
+        title={`Rechercher (${shortcut})`}
         className="font-display inline-flex h-11 min-w-11 items-center justify-center gap-2 rounded-full px-3 text-sm font-semibold text-ink-2 transition hover:bg-surface-high hover:text-flame"
       >
         <svg viewBox="0 0 24 24" className="h-[18px] w-[18px]" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
           <circle cx="11" cy="11" r="7" />
           <path d="m20 20-3.5-3.5" />
         </svg>
-        <span className="sr-only whitespace-nowrap 2xl:not-sr-only">Rechercher</span>
-        <kbd aria-hidden="true" className="tech hidden rounded-md border border-line bg-surface-low px-1.5 py-0.5 text-[10px] text-muted 2xl:inline">
-          {shortcut}
-        </kbd>
+        <span className="sr-only">Rechercher</span>
       </button>
 
       <dialog

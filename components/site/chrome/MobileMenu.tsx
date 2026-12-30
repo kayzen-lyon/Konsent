@@ -83,7 +83,7 @@ export function MobileMenu({ open, currentPath, onClose }: MobileMenuProps) {
     <div
       ref={panelRef}
       id="mobile-menu-panel"
-      className="menu-panel-enter fixed inset-x-0 bottom-0 top-[calc(var(--topbanner-h)+var(--header-h))] z-[80] overflow-y-auto bg-paper lg:hidden"
+      className="menu-panel-enter fixed inset-x-0 bottom-0 top-[calc(var(--topbanner-h)+var(--header-h))] z-[80] overflow-y-auto bg-paper xl:hidden"
       role="dialog"
       aria-modal="true"
       aria-label="Menu de navigation"

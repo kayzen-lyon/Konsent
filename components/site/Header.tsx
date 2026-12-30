@@ -110,7 +110,7 @@ export function Header() {
   // Le panneau mobile se referme si la fenêtre passe à la largeur du menu de bureau.
   useEffect(() => {
     if (!menuOpen) return;
-    const desktop = window.matchMedia("(min-width: 1024px)");
+    const desktop = window.matchMedia("(min-width: 1280px)");
     const onChange = () => {
       if (desktop.matches) setMenuOpen(false);
     };
@@ -183,7 +183,7 @@ export function Header() {
         >
           <Link href="/" className="relative z-50 flex shrink-0 items-center gap-2.5 rounded-lg" onClick={closeAll}>
             <Logo className="h-9 w-11" />
-            <span className="flex flex-col leading-none">
+            <span className="flex flex-col leading-none max-[359.98px]:sr-only">
               <span className="font-display text-lg font-extrabold tracking-tight text-ink-2">Konsent</span>{" "}
               <span className="font-display text-[10px] font-semibold uppercase tracking-[0.14em] text-muted">
                 by KAYZEN
@@ -192,7 +192,7 @@ export function Header() {
             <span className="sr-only"> — accueil</span>
           </Link>
 
-          <nav className="hidden items-center gap-0.5 lg:flex" aria-label="Navigation principale">
+          <nav className="hidden items-center gap-0.5 xl:flex" aria-label="Navigation principale">
             {NAV.map((item) => {
               const active = isActive(pathname, item.href);
               if (item.href === "/outils") {
@@ -264,7 +264,7 @@ export function Header() {
               <Link
                 href="/connexion"
                 title="Facultatif : surveillance, alertes et historique de vos sites"
-                className="font-display hidden min-h-11 items-center whitespace-nowrap rounded-full px-3 text-sm font-semibold text-ink-2 transition-colors hover:text-flame xl:flex"
+                className="font-display hidden min-h-11 items-center whitespace-nowrap rounded-full px-3 text-sm font-semibold text-ink-2 transition-colors hover:text-flame min-[1440px]:flex"
               >
                 Mon espace
               </Link>
@@ -282,7 +282,7 @@ export function Header() {
               onClick={() => setMenuOpen((open) => !open)}
               aria-expanded={menuOpen}
               aria-controls="mobile-menu-panel"
-              className={`${ICON_BUTTON} !text-ink-2 lg:hidden`}
+              className={`${ICON_BUTTON} !text-ink-2 xl:hidden`}
             >
               {menuOpen ? <Close className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
               <span className="sr-only">{menuOpen ? "Fermer le menu" : "Ouvrir le menu"}</span>

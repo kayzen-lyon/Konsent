@@ -250,12 +250,12 @@ a.text-flame:not([class*="rounded"]) {
  * `pointer-events` reste actif puisque c'est tout l'objet.
  */
 @media (pointer: coarse) {
-  a[class*="rounded"],
+  a[class*="rounded"]:not(.sr-only),
   button:not([class*="h-11"]):not([class*="h-12"]) {
     position: relative;
   }
 
-  a[class*="rounded"]::after,
+  a[class*="rounded"]:not(.sr-only)::after,
   button:not([class*="h-11"]):not([class*="h-12"])::after {
     content: "";
     position: absolute;
