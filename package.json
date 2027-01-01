@@ -57,20 +57,20 @@
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",
     "@eslint/eslintrc": "3.3.7",
-    "@opennextjs/cloudflare": "1.21.0",
-    "@playwright/test": "1.65.2",
+    "@opennextjs/cloudflare": "1.21.2",
+    "@playwright/test": "1.66.1",
     "@tailwindcss/postcss": "4.3.5",
-    "@types/node": "26.6.11",
+    "@types/node": "26.6.12",
     "@types/qrcode": "^1.5.6",
-    "@types/react": "19.3.3",
+    "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",
     "eslint": "9.39.5",
     "eslint-config-next": "15.5.29",
     "jsqr": "^1.4.0",
     "tailwindcss": "4.3.5",
-    "tsx": "4.23.15",
+    "tsx": "4.23.16",
     "typescript": "5.7.3",
-    "wrangler": "4.173.1"
+    "wrangler": "4.177.0"
   },
   "engines": {
     "node": ">=20"
