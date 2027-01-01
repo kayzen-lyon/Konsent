@@ -86,6 +86,11 @@ jobs:
       - name: Tâches planifiées et bulletin
         run: npm run test:cron
 
+      # Une analyse qui dépasse son délai doit fermer ses navigateurs avant
+      # de répondre : sinon ils échappent à la limite de concurrence.
+      - name: Worker navigateur
+        run: npm run test:worker
+
       - name: Build
         run: npm run build
 

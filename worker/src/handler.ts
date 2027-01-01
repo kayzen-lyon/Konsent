@@ -46,23 +46,22 @@ function secretMatches(provided: string, secret: string): boolean {
   return timingSafeEqual(a, b);
 }
 
-function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
-  return new Promise<T>((resolve, reject) => {
-    const timer = setTimeout(
-      () => reject(new Error(`Analyse interrompue après ${Math.round(ms / 1000)} s.`)),
-      ms,
-    );
-    promise.then(
-      (value) => {
-        clearTimeout(timer);
-        resolve(value);
-      },
-      (error: unknown) => {
-        clearTimeout(timer);
-        reject(error instanceof Error ? error : new Error(String(error)));
-      },
-    );
-  });
+/**
+ * Analyse plafonnée en durée. Au-delà, elle est interrompue et l'on attend la
+ * fermeture de ses navigateurs avant de répondre : le serveur cesse de compter
+ * une analyse dès sa réponse, rien ne doit donc tourner encore.
+ */
+async function scanWithin(url: string, launch: LaunchOptions | undefined, ms: number) {
+  const timeout = new AbortController();
+  const timer = setTimeout(
+    () => timeout.abort(new Error(`Analyse interrompue après ${Math.round(ms / 1000)} s.`)),
+    ms,
+  );
+  try {
+    return await runThreePhaseScan(url, { ...launch, signal: timeout.signal });
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 export async function handleWorkerRequest(
@@ -134,7 +133,7 @@ export async function handleWorkerRequest(
   try {
     const launch =
       typeof options.launch === "function" ? await options.launch() : options.launch;
-    const output = await withTimeout(runThreePhaseScan(url.toString(), launch), SCAN_TIMEOUT_MS);
+    const output = await scanWithin(url.toString(), launch, SCAN_TIMEOUT_MS);
     return { status: 200, body: output };
   } catch (error) {
     // Sans cette ligne, un échec ne laisse aucune trace. Première ligne

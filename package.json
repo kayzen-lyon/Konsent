@@ -20,7 +20,7 @@
     "test:billing": "tsx scripts/test-billing.mjs",
     "test:accounts": "tsx scripts/test-accounts.mjs",
     "test:mcp": "tsx scripts/test-mcp.mjs",
-    "test:worker": "tsx scripts/test-worker.mjs",
+    "test:worker": "tsx scripts/test-worker.mjs && tsx scripts/test-worker-delai.mjs",
     "test:report": "tsx scripts/test-report.mjs",
     "test:screenshots": "tsx scripts/test-screenshots.mjs",
     "test:share": "tsx scripts/test-share.mjs",
