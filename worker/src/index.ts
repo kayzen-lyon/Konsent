@@ -414,21 +414,49 @@ export interface LaunchOptions {
    * longue. Activé sur Vercel, où le délai est compté.
    */
   parallel?: boolean;
+  /**
+   * Interrompt l'analyse : navigateurs fermés, phases suivantes non lancées.
+   * L'appel ne se termine qu'une fois tout fermé, pour que l'appelant puisse
+   * compter juste ce qui tourne encore.
+   */
+  signal?: AbortSignal;
+}
+
+/** Échoue dès l'interruption, sans attendre qu'une page bloquée le remarque. */
+function rejectOnAbort(signal: AbortSignal): { promise: Promise<never>; dispose: () => void } {
+  let onAbort = () => {};
+  const promise = new Promise<never>((_, reject) => {
+    onAbort = () => reject(signal.reason);
+    signal.addEventListener("abort", onAbort, { once: true });
+  });
+  promise.catch(() => {});
+  return { promise, dispose: () => signal.removeEventListener("abort", onAbort) };
 }
 
 export async function runThreePhaseScan(url: string, launch: LaunchOptions = {}) {
   // Un navigateur neuf PAR PHASE. Isolation maximale, et condition du
   // Chromium allégé des fonctions Vercel, lancé en processus unique : y
   // fermer le contexte de la phase A ferme le navigateur entier.
+  const failed = new AbortController();
+  const signal = launch.signal ? AbortSignal.any([launch.signal, failed.signal]) : failed.signal;
+
   const inOwnBrowser = async <T,>(fn: (browser: Browser) => Promise<T>): Promise<T> => {
+    signal.throwIfAborted();
     const browser = await chromium.launch({
       args: [...(launch.args ?? []), "--disable-dev-shm-usage"],
       ...(launch.executablePath ? { executablePath: launch.executablePath } : {}),
     });
+    const aborted = rejectOnAbort(signal);
     try {
-      return await fn(browser);
+      signal.throwIfAborted();
+      return await Promise.race([fn(browser), aborted.promise]);
     } finally {
-      await settleWithin(browser.close(), CLOSE_TIMEOUT_MS);
+      aborted.dispose();
+      const closing = browser.close();
+      // Analyse interrompue : plus rien à rendre vite, mais un navigateur
+      // encore ouvert échapperait à la limite. Playwright le tue s'il résiste.
+      if (signal.aborted) await closing.catch(() => {});
+      else await settleWithin(closing, CLOSE_TIMEOUT_MS);
     }
   };
 
@@ -463,8 +491,21 @@ export async function runThreePhaseScan(url: string, launch: LaunchOptions = {})
       await clickByLexicon(page, ACCEPT_WORDS);
     }));
 
+    const inParallel = async () => {
+      const phases = [phaseA(), phaseB(), phaseC()] as const;
+      try {
+        return await Promise.all(phases);
+      } catch (error) {
+        // Une phase perdue condamne l'analyse : arrêter les deux autres, et
+        // attendre leur fermeture avant de rendre la main.
+        failed.abort(error);
+        await Promise.allSettled(phases);
+        throw error;
+      }
+    };
+
     const [a, b, c] = launch.parallel
-      ? await Promise.all([phaseA(), phaseB(), phaseC()])
+      ? await inParallel()
       : [await phaseA(), await phaseB(), await phaseC()];
 
     return {
